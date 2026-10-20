@@ -977,6 +977,14 @@ nav.primary{gap:12px;margin-left:auto}
 .live-badge{position:absolute;top:8px;left:8px;background:#d62828;color:#fff;font-weight:800;font-size:.7rem;padding:3px 8px;border-radius:6px;z-index:2}
 .lv-price{font-size:1.5rem;font-weight:800}.lv-hist{margin-top:10px;font-size:.8rem;max-height:200px;overflow:auto}
 .strip-title{font-weight:800;font-size:.85rem;margin-bottom:6px}
+.vl-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.vl-card .vl-thumb{position:relative;height:170px;background-color:#0d1b2a;overflow:hidden}
+.vl-thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vl-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,transparent 50%,#0007)}
+.vl-play span{width:46px;height:46px;border-radius:50%;background:#fffd;color:#12263a;display:flex;align-items:center;justify-content:center;font-size:1.1rem;padding-left:3px;box-shadow:0 2px 8px #0004}
+.vl-badge{position:absolute;top:10px;left:10px;background:#000a;color:#fff;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:30px}
+@media(max-width:1000px){.vl-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vl-row{display:flex;overflow-x:auto;gap:12px;padding-bottom:8px}.vl-row .listing-card{flex:0 0 78%}.vl-card .vl-thumb{height:150px}}
 .bdv-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px}.bdv-card{flex:0 0 132px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .bdv-thumb{position:relative;width:132px;height:176px;border-radius:12px;overflow:hidden;background:#0d1b2a}.bdv-thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .bdv-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,transparent 55%,#0008)}.bdv-play span{width:38px;height:38px;border-radius:50%;background:#fffd;color:#12263a;display:flex;align-items:center;justify-content:center;padding-left:3px}
@@ -1644,6 +1652,7 @@ function parseHash(){
 function render(){
   if(!HYDRATED) return;
   normalizeVendors();
+  try{ let ch=false; (DB.videos||[]).forEach(x=>{ if(x.status==='pending'){ x.status='approved'; x.autoApproved=true; x.adminChecked=false; ch=true; } }); if(ch) saveDB(DB); }catch(e){}
   closeDrawer();
   const parts = parseHash();
   const root = document.getElementById('app');
@@ -2139,6 +2148,8 @@ function viewHome(){
 
   ${homeLiveHtml()}
   ${homeVideosHtml()}
+  ${homeVideoListingsHtml()}
+  ${homeBarnSalesHtml()}
   ${adsWrap('home')}
 
   <section id="farms" style="padding-bottom:0"><div class="wrap">
@@ -5065,7 +5076,7 @@ const VV_MAX_MB = 200, VV_MAX_SEC = 120;
 const VV_RULES = ['Only post videos of your own items, farm or business that you have the right to share.',
   'No nudity or sexual content, violence, illegal items, or anything that harasses or deceives people.',
   "No music, footage or content owned by someone else, and no one's face or voice without their OK.",
-  'Seedling-plan videos are reviewed before they go live. Paid-plan videos go live right away and are checked later. Reported videos are hidden until reviewed.',
+  'Videos go live right away and are checked later. Reported videos are hidden until reviewed.',
   'Breaking these rules can mean your videos are removed and your account suspended.'];
 const VV_URLS = {};      // id -> object URL (this session)
 let vvBusy = false;
@@ -5112,6 +5123,36 @@ function vvStoreCard(owner){
 function vvListingBlock(owner, lid){
   const v = vvPublic(owner, lid); return v.length ? `<div style="margin-top:14px;">${v.map(x=>vvCardHtml(x,{report:true})).join('')}</div>` : '';
 }
+/* Home page: listings that have a video attached (tap the card to open the listing, or the play button to watch it in place) */
+function homeVideoListingsHtml(){
+  const list = publicListings().filter(l=>l.video).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0) || b.date-a.date).slice(0,8);
+  const cards = list.map(l=>{
+    const priceLabel = l.free ? 'FREE' : (l.price ? l.price : 'Call for price');
+    const poster = l.photos && l.photos.length ? l.photos[0] : (CAT_PHOTOS[l.category]||'');
+    return `<a href="#/listing/${l.id}" class="listing-card vl-card">
+      <div class="listing-thumb vl-thumb" style="${poster?`background-image:url('${poster}');background-size:cover;background-position:center;`:''}font-size:0;">
+        <video src="${escapeHtml(l.video)}#t=0.1" muted playsinline preload="metadata" tabindex="-1"></video>
+        <span class="vl-play"><span>▶</span></span><span class="vl-badge">🎥 Video</span>
+      </div>
+      <div class="listing-body">
+        <h4>${l.featured?'⭐ ':''}${escapeHtml(l.title)}</h4>
+        <div class="listing-meta"><span>📍 ${escapeHtml(l.location||'Location n/a')}</span><span>${fmtDate(l.date)}</span></div>
+        <div class="listing-foot"><span class="feat-price">${escapeHtml(priceLabel)}</span><span class="badge-sale">${listingBadge(l)}</span></div>
+      </div></a>`;
+  }).join('');
+  return `<section id="video-listings" style="padding:26px 0 0;"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Watch before you buy</div><h2>Video Listings</h2><p>Listings with a video, so you can see the animals, produce and equipment before you message the seller.</p></div><a class="text-link" href="#/post">Post a listing with video →</a></div>
+    ${cards ? `<div class="vl-row">${cards}</div>` : `<div class="empty">No video listings yet. <a href="#/post" style="color:var(--forest);font-weight:800">Post a listing with a video →</a></div>`}
+  </div></section>`;
+}
+/* Home page: newest Barn Sales listings */
+function homeBarnSalesHtml(){
+  const list = publicListings().filter(l=>l.category==='barnsales').sort((a,b)=>(b.featured?1:0)-(a.featured?1:0) || b.date-a.date).slice(0,4);
+  return `<section id="barn-sales" style="padding:26px 0 0;"><div class="wrap">
+    <div class="section-head"><div><div class="eyebrow">Clean-outs · tack · tools · antiques</div><h2>🏚️ Barn Sales</h2><p>${escapeHtml(CATEGORIES.barnsales.desc)}</p></div><a class="text-link" href="#/category/barnsales">View all barn sales →</a></div>
+    ${list.length ? `<div class="vl-row">${list.map(listingCard).join('')}</div>` : `<div class="empty">No barn sales yet. <a href="#/post/barnsales" style="color:var(--forest);font-weight:800">Post the first one →</a></div>`}
+  </div></section>`;
+}
 function homeVideosHtml(){
   const vids = DB.videos.filter(x=>x.status==='approved' && vvOwnerOk(x.owner)).sort((a,b)=>b.ts-a.ts).slice(0,12);
   if(!vids.length) return '';
@@ -5155,7 +5196,7 @@ function videosTabHtml(u){
       <video data-vid="${escapeHtml(x.id)}" controls playsinline preload="metadata" style="width:100%;max-height:220px;background:#000;border-radius:8px;margin-top:8px;"></video>
       <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="vvDelete('${x.id}')">Delete</button></div>`; }).join('');
   return `<div class="section-head"><h3 class="mt-0">My Videos</h3></div>
-    <p class="hint">Show off your items with a short clip (up to ${VV_MAX_SEC} seconds, ${VV_MAX_MB} MB, MP4/WebM/MOV). ${userTier(u)!=='free'?'Videos go live right away on your plan.':'Videos go live after approval.'} Your plan allows ${limit} video${limit===1?'':'s'} (${used} used).</p>
+    <p class="hint">Show off your items with a short clip (up to ${VV_MAX_SEC} seconds, ${VV_MAX_MB} MB, MP4/WebM/MOV). Videos go live right away. Your plan allows ${limit} video${limit===1?'':'s'} (${used} used).</p>
     ${used<limit ? `<div class="field"><label>Title (optional)</label><input type="text" id="vv-title" maxlength="80" placeholder="e.g. Walking the north pasture"></div>
       <div class="field"><label>Show it on</label><select id="vv-listing">${opts}</select></div>
       <div class="vv-rules"><b>Video rules</b><ul>${VV_RULES.map(r=>`<li>${r}</li>`).join('')}</ul>
@@ -5191,7 +5232,7 @@ async function vvUpload(){
     await vidPut(id, file.slice(0,file.size,type));
     const paid = userTier(u)!=='free';
     DB.videos.push({id, owner:u.username, listingId:(document.getElementById('vv-listing')||{}).value||'', title:((document.getElementById('vv-title')||{}).value||'').trim().slice(0,80),
-      size:file.size, type, ts:Date.now(), status:paid?'approved':'pending', autoApproved:paid, adminChecked:false, reports:[]});
+      size:file.size, type, ts:Date.now(), status:'approved', autoApproved:true, adminChecked:false, reports:[]});
     saveDB(DB);
     toast(paid?'Uploaded! Your video is live.':'Uploaded! It will show on your page once approved.','ok');
   }catch(e){ st.textContent=e.message||'Upload failed.'; toast(e.message||"Couldn't save the video. Storage may be full.",'err'); vvBusy=false; btn.disabled=false; return; }
