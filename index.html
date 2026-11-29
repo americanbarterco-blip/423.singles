@@ -650,9 +650,6 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    (root||document.body).querySelectorAll("*").forEach(el=>{
      attrs.forEach(a=>{if(el.hasAttribute(a)){const v=tr(el.getAttribute(a),l);if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
    });
-   document.title="423.SINGLES — Una forma más consciente de conectar";
-   const meta=document.querySelector('meta[name="description"]');
-   if(meta)meta.content="423.singles — citas premium con IA, compatibilidad, mensajes y planificación de citas con Claudia Green.";
  }
  const original=window.setLang;
  window.setLang=function(l){
