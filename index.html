@@ -424,4 +424,61 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 <script id="423-mutual-match-flow">
 (()=>{const yes=localStorage.getItem('423-monthly-matchup')==='yes';const b=document.getElementById('monthlyMatchOptIn');const st=document.getElementById('monthlyMatchStatus');if(yes&&b&&st){b.disabled=true;b.textContent='You’re opted in';st.textContent='You’re opted in for Claudia’s free monthly Match-Up.';} })();
 </script>
+
+<script id="423-phone-live-wiring">
+(function(){
+ function boot(){
+  const photo=document.getElementById('dialMemberPhoto');
+  const name=document.getElementById('dialMemberName');
+  const meta=document.getElementById('dialMemberMeta');
+  const accept=document.getElementById('answerMember');
+  const reject=document.getElementById('declineMember');
+  const entry=document.getElementById('dialEntry');
+  if(!photo||!name||!meta||!accept||!reject) return;
+  let list=[];
+  try { list=members.filter(m=>m && m.img); } catch(e) {}
+  if(!list.length) {
+   name.textContent='Your next introduction';
+   meta.textContent='Member previews will appear here';
+   return;
+  }
+  let index=0;
+  try { const saved=Number(localStorage.getItem('423-phone-member-index')); if(Number.isInteger(saved)&&saved>=0) index=saved%list.length; } catch(e) {}
+  function show(){
+   const m=list[index];
+   photo.src=m.img;
+   photo.alt='Featured member '+m.name;
+   name.textContent=m.name+(m.age?', '+m.age:'');
+   meta.textContent=[m.city,m.headline].filter(Boolean).join(' · ');
+   if(entry) entry.textContent='423 · CHATTANOOGA';
+   try { localStorage.setItem('423-phone-member-index',String(index)); } catch(e) {}
+  }
+  accept.addEventListener('click',function(){
+   const m=list[index];
+   try {
+    const a=JSON.parse(localStorage.getItem('423-interest')||'[]');
+    if(!a.includes(m.name)) a.push(m.name);
+    localStorage.setItem('423-interest',JSON.stringify(a));
+   } catch(e) {}
+   accept.querySelector('b').textContent=(document.documentElement.lang==='es'?'INTERÉS GUARDADO':'INTEREST SAVED');
+   meta.textContent=(document.documentElement.lang==='es'?'Has indicado interés. Esperando una respuesta mutua.':'Interest saved. Waiting for mutual interest.');
+   accept.disabled=true;
+   setTimeout(()=>{accept.disabled=false;index=(index+1)%list.length;show();},1100);
+  });
+  reject.addEventListener('click',function(){
+   const m=list[index];
+   try {
+    const a=JSON.parse(localStorage.getItem('423-passed')||'[]');
+    if(!a.includes(m.name)) a.push(m.name);
+    localStorage.setItem('423-passed',JSON.stringify(a));
+   } catch(e) {}
+   index=(index+1)%list.length; show();
+  });
+  show();
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+})();
+</script>
+
 </body></html>
