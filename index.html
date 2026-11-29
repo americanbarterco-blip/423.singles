@@ -505,4 +505,178 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 
+
+<!-- 423 FULL-SITE BILINGUAL LAYER -->
+<script id="423-full-site-bilingual">
+(function(){
+ const words={
+ "CONNECTIONS WITHOUT LIMITS":"CONEXIONES SIN LÍMITES",
+ "CONNECT. CHAT. DATE.":"CONECTA. CONVERSA. TEN CITAS.",
+ "Smarter. Kinder.":"Más inteligente. Más amable.",
+ "More Personal.":"Más personal.",
+ "Find Matches":"Encuentra conexiones",
+ "Get Dating Advice":"Recibe consejos para citas",
+ "Plan Your Date":"Planea tu cita",
+ "Enjoy the Journey":"Disfruta el camino",
+ "Create your profile":"Crea tu perfil",
+ "Home":"Inicio","The Selected":"Personas seleccionadas","Build Profile":"Crear perfil","Compatibility":"Compatibilidad","Messages":"Mensajes","Events":"Eventos","Membership":"Membresía",
+ "Meet your next connection":"Conoce tu próxima conexión",
+ "A thoughtful introduction":"Una presentación con intención",
+ "CLAUDIA'S SELECTED INTRODUCTION":"PRESENTACIÓN SELECCIONADA POR CLAUDIA",
+ "ACCEPT":"ACEPTAR","I'm interested":"Me interesa","REJECT":"RECHAZAR","Not interested":"No me interesa",
+ "AREA CODE":"CÓDIGO DE ÁREA","423 · CHATTANOOGA":"423 · CHATTANOOGA","CLEAR":"BORRAR","GO":"IR",
+ "Matches":"Conexiones","More":"Más",
+ "CLAUDIA'S MATCHMAKING":"PRESENTACIONES DE CLAUDIA",
+ "A thoughtful introduction.":"Una presentación con intención.",
+ "A real mutual yes.":"Un sí mutuo y auténtico.",
+ "The phone showcases member profiles selected by Claudia—not Claudia herself. Tap green when you are interested or red to pass. Your interest stays private until the other member independently says yes.":"El teléfono muestra perfiles seleccionados por Claudia, no el perfil de Claudia. Toca el botón verde si te interesa o el rojo para pasar. Tu interés permanece privado hasta que la otra persona también diga que sí.",
+ "When both members choose YES, you receive one complimentary Matchmaker Connect.":"Cuando ambas personas eligen SÍ, reciben una conexión gratuita con la ayuda de la casamentera.",
+ "MONTHLY MEMBER BENEFIT":"BENEFICIO MENSUAL PARA MIEMBROS",
+ "Claudia's Free Match-Up":"Encuentro mensual gratuito de Claudia",
+ "Opt in to be considered for one complimentary, personalized matchmaking introduction each month.":"Inscríbete para recibir una presentación personalizada y gratuita cada mes.",
+ "Count me in":"¡Quiero participar!",
+ "You control your participation.":"Tú decides si deseas participar.",
+ "01 / THE SELECTED":"01 / PERSONAS SELECCIONADAS",
+ "02 / YOUR INTRODUCTION":"02 / TU PRESENTACIÓN",
+ "03 / THE COMPATIBILITY ENGINE":"03 / MOTOR DE COMPATIBILIDAD",
+ "04 / PRIVATE CONNECTION":"04 / CONEXIÓN PRIVADA",
+ "05 / OUT IN THE WORLD":"05 / EN EL MUNDO REAL",
+ "06 / THE MEMBERSHIP CLUB":"06 / CLUB DE MEMBRESÍA",
+ "Display name":"Nombre para mostrar","Your first name":"Tu nombre",
+ "Age range":"Rango de edad","City / area":"Ciudad / zona","e.g. Atlanta":"p. ej., Chattanooga",
+ "Relationship goal":"Objetivo de relación",
+ "Long-term relationship":"Relación a largo plazo","Meaningful dating":"Citas con intención","Friendship first":"Primero amistad","Open to exploring":"Abierto/a a explorar",
+ "Choose your interests":"Elige tus intereses","A little about you":"Un poco sobre ti",
+ "What would you love someone to know?":"¿Qué te gustaría que alguien supiera de ti?",
+ "Save profile preview":"Guardar vista previa del perfil",
+ "Choose a featured member":"Elige una persona destacada","Jordan":"Jordan","Camila":"Camila","Andre":"Andre",
+ "Your relationship priority":"Tu prioridad en una relación","Calculate compatibility":"Calcular compatibilidad","Promising alignment":"Afinidad prometedora",
+ "Jordan · online":"Jordan · en línea","Write a message…":"Escribe un mensaje…","Send":"Enviar",
+ "YOUR PERSONAL DATING COMPANION":"TU COMPAÑERA PERSONAL PARA CITAS",
+ "Meet Claudia Green":"Conoce a Claudia Green",
+ "Thoughtful guidance, right when you need it.":"Orientación útil, justo cuando la necesitas.",
+ "AI DATING COACH":"ASESORA DE CITAS CON IA",
+ "Your connection coach.":"Tu guía para conectar.",
+ "From the first hello to planning a thoughtful first date, Claudia helps you show up as yourself.":"Desde el primer saludo hasta planear una primera cita especial, Claudia te ayuda a mostrarte tal como eres.",
+ "Talk to Claudia":"Habla con Claudia",
+ "CLAUDIA CAN HELP WITH":"CLAUDIA PUEDE AYUDARTE CON",
+ "Understand shared values and goals.":"Comprende los valores y las metas compartidas.",
+ "Find natural, authentic words.":"Encuentra palabras naturales y auténticas.",
+ "Plan dinner, coffee, or an outing.":"Planea una cena, un café o una salida.",
+ "Reflect and decide what to say next.":"Reflexiona y decide qué decir después.",
+ "QUICK COACHING":"ASESORÍA RÁPIDA",
+ "What would you like help with?":"¿Con qué te gustaría recibir ayuda?",
+ "Start a conversation":"Iniciar una conversación","Plan a first date":"Planear una primera cita",
+ "Express interest":"Expresar interés","Navigate a misunderstanding":"Resolver un malentendido",
+ "Compatibility":"Compatibilidad","Messaging":"Mensajes","Date ideas":"Ideas para citas","Follow-ups":"Seguimiento",
+ "Meet beyond the screen.":"Conoce más allá de la pantalla.",
+ "Choose your level of access.":"Elige tu nivel de acceso.",
+ "Clear benefits. No surprise charges in this preview.":"Beneficios claros. Sin cargos sorpresa en esta vista previa.",
+ "Interactive concept preview":"Vista previa interactiva del concepto",
+ "A more thoughtful way to connect. / Conexiones con intención.":"Conexiones con intención. Una forma más consciente de conectar.",
+ "PRIVATE COACHING":"ASESORÍA PRIVADA",
+ "I'm here to help you connect with confidence. What is on your mind?":"Estoy aquí para ayudarte a conectar con confianza. ¿Qué tienes en mente?",
+ "Hi, I'm Claudia. Tell me what you're navigating, and we'll work through it together.":"Hola, soy Claudia. Cuéntame qué estás viviendo y lo resolveremos paso a paso.",
+ "Ask Claudia for guidance…":"Pide orientación a Claudia…","Your coaching is private in this demo. Claudia offers suggestions, not professional therapy or guarantees about another person's feelings.":"En esta demostración, tu asesoría es privada. Claudia ofrece sugerencias, no terapia profesional ni garantías sobre los sentimientos de otra persona.",
+ "YOUR AI DATING COACH · ONLINE":"TU ASESORA DE CITAS CON IA · EN LÍNEA",
+ "Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?":"Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?",
+ "Ask Claudia anything…":"Pregúntale lo que quieras a Claudia…",
+ "Close":"Cerrar",
+ "Location private":"Ubicación privada",
+ "Curious by nature. Here for a meaningful connection.":"Una persona curiosa por naturaleza, en busca de una conexión significativa.",
+ "Travel":"Viajes","Art & culture":"Arte y cultura","Good conversation":"Buenas conversaciones",
+ "I enjoy discovering new places, exploring art and architecture, and making time for conversations that go beyond small talk. Looking to meet someone kind, curious, and intentional.":"Disfruto descubrir lugares, explorar el arte y la arquitectura, y tener conversaciones que van más allá de lo superficial. Me gustaría conocer a alguien amable, curioso y con intención.",
+ "Travel photos caught my eye. What's next on your list?":"Tus fotos de viajes llamaron mi atención. ¿Qué lugar sigue en tu lista?",
+ "Jazz and cooking are a great combination. What's your signature dish?":"El jazz y la cocina son una gran combinación. ¿Cuál es tu platillo especial?",
+ "Hey! I noticed we both love live music. Have you found any great spots lately?":"¡Hola! Vi que a ambos nos encanta la música en vivo. ¿Has descubierto algún lugar genial últimamente?",
+ "I have a few favorites. Always up for discovering somewhere new.":"Tengo algunos favoritos. Siempre me gusta descubrir lugares nuevos.",
+ "Preview conversation":"Conversación de muestra","preview":"vista previa",
+ "I'm online":"Estoy en línea","MOST POPULAR / MÁS POPULAR":"MÁS POPULAR",
+ "I'm interested":"Me interesa","I'm interested in this event":"Me interesa este evento",
+ "Your next introduction":"Tu próxima presentación","Member previews will appear here":"Aquí aparecerán perfiles de miembros",
+ "Enter area code":"Ingresa el código de área","Not live yet":"Aún no está disponible",
+ "YES saved · waiting for their YES":"SÍ guardado · esperando su SÍ",
+ "Passed · next introduction":"Pasaste · siguiente presentación",
+ "INTEREST SAVED":"INTERÉS GUARDADO",
+ "Interest saved. Waiting for mutual interest.":"Interés guardado. Esperando interés mutuo.",
+ "You’re opted in":"Tu inscripción está confirmada",
+ "You’re opted in for Claudia’s free monthly Match-Up.":"Ya estás inscrito/a en el encuentro mensual gratuito de Claudia.",
+ "Your YES is private. If they also say YES, Matchmaker Connect unlocks.":"Tu SÍ es privado. Si la otra persona también dice SÍ, se activa Matchmaker Connect.",
+ "Your interest is private until the other member independently says yes.":"Tu interés es privado hasta que la otra persona también diga que sí.",
+ "Tell Claudia anything else that matters to you…":"Cuéntale a Claudia cualquier otro detalle importante…",
+ "YES":"SÍ","NO":"NO","Yes":"Sí","No":"No",
+ "Relationship intention":"Intención de relación",
+ "Fictional seed profile for layout preview; details are sample content, not verified facts about the person in the photo.":"Perfil ficticio de muestra para la vista previa; los datos son ejemplos y no están verificados sobre la persona de la foto.",
+ "Added to your likes":"Añadido a tus favoritos",
+ "Message added to this local preview.":"Mensaje añadido a esta vista previa local.",
+ "Your interest has been saved on this device.":"Tu interés se guardó en este dispositivo.",
+ "Profile preview saved on this device.":"La vista previa de tu perfil se guardó en este dispositivo.",
+ "An estimated":"Una afinidad estimada",
+ "All featured members":"Todas las personas destacadas","Nearby first":"Primero las personas cercanas",
+ "Relationship-minded":"En busca de una relación","Choose plan":"Elegir plan","View profile":"Ver perfil",
+ "Like":"Me gusta","Message":"Mensaje","Frequency":"Frecuencia",
+ "Select interests":"Elige intereses","Shared values":"Valores compartidos",
+ "Long-term goals":"Metas a largo plazo","Lifestyle":"Estilo de vida","Communication":"Comunicación",
+ "Tap a frequency to explore":"Toca una frecuencia para explorar",
+ "Find your frequency":"Encuentra tu frecuencia",
+ "A NEW KIND OF CONNECTION":"UNA NUEVA FORMA DE CONECTAR",
+ "Smarter. Kinder. More Personal.":"Más inteligente. Más amable. Más personal.",
+ "Claudia's Selected Introduction":"Presentación seleccionada por Claudia",
+ "Home navigation":"Navegación principal",
+ "Phone navigation":"Navegación del teléfono",
+ "Smart keypad":"Teclado inteligente",
+ "Featured 423.singles member":"Miembro destacado de 423.singles",
+ "Claudia Green portrait":"Retrato de Claudia Green"
+ };
+ const attrs=["placeholder","aria-label","title","alt"];
+ function tr(value){
+   if(!value)return value;
+   const trimmed=value.trim();
+   if(words[trimmed])return value.replace(trimmed,words[trimmed]);
+   return value;
+ }
+ function apply(root){
+   if(document.documentElement.lang!=="es")return;
+   const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+   let n;
+   while((n=walker.nextNode())){
+     if(!n.parentElement||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(n.parentElement.tagName))continue;
+     const v=tr(n.nodeValue);
+     if(v!==n.nodeValue)n.nodeValue=v;
+   }
+   (root||document.body).querySelectorAll("*").forEach(el=>{
+     attrs.forEach(a=>{if(el.hasAttribute(a)){const v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
+   });
+   document.title="423.SINGLES — Una forma más consciente de conectar";
+   const meta=document.querySelector('meta[name="description"]');
+   if(meta)meta.content="423.singles — citas premium con IA, compatibilidad, mensajes y planificación de citas con Claudia Green.";
+ }
+ const original=window.setLang;
+ window.setLang=function(l){
+   if(typeof original==="function")original(l);
+   document.documentElement.lang=l;
+   if(l==="es")apply(document.body);
+   else {
+     document.title="423.SINGLES — A more thoughtful way to connect";
+     const meta=document.querySelector('meta[name="description"]');
+     if(meta)meta.content="423.singles — premium AI-powered dating, compatibility, messaging and date planning with Claudia Green.";
+   }
+ };
+ document.addEventListener("DOMContentLoaded",function(){
+   if(document.documentElement.lang==="es")apply(document.body);
+   const observer=new MutationObserver(records=>{
+     if(document.documentElement.lang!=="es")return;
+     records.forEach(record=>{
+       record.addedNodes.forEach(node=>{
+         if(node.nodeType===Node.TEXT_NODE){const v=tr(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v;}
+         else if(node.nodeType===Node.ELEMENT_NODE)apply(node);
+       });
+     });
+   });
+   observer.observe(document.body,{childList:true,subtree:true});
+ });
+ window.addEventListener("load",function(){if(document.documentElement.lang==="es")apply(document.body);});
+})();
+</script>
+
 </body></html>
