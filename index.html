@@ -164,6 +164,47 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
 @media(max-width:850px){.reference-phone{width:min(92vw,430px)}.reference-phone-art{max-height:none}}
 @media(max-width:620px){.reference-phone{width:min(94vw,410px)}.claudia-avatar{width:58px;height:58px;flex-basis:58px}}
 </style>
+<style id="423-live-handset-correction">
+/* Replace the broken static screenshot with a responsive, live phone UI. */
+.reference-phone{width:min(100%,440px);max-width:440px;aspect-ratio:390/820;line-height:normal;filter:drop-shadow(0 22px 34px #05020a99) drop-shadow(0 0 28px #C2186844)}
+.handset-shell{width:100%;height:100%;padding:9px;border-radius:46px;background:linear-gradient(135deg,#d5d1d9 0%,#4b4653 5%,#0c0911 13%,#2c2534 88%,#b6b0bc 96%,#514a58 100%);box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 0 5px #08060d,0 0 0 1px #c5bdcc66}
+.handset-screen{height:100%;width:100%;overflow:hidden;position:relative;border-radius:36px;background:linear-gradient(180deg,#100b17,#1e102a 58%,#100b17);padding:12px 12px 9px;display:flex;flex-direction:column;gap:7px}
+.handset-speaker{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:68px;height:5px;border-radius:9px;background:#050409;z-index:5;box-shadow:0 1px 1px #ffffff44}
+.handset-status{height:15px;flex:0 0 15px;display:flex;justify-content:space-between;padding:0 8px;color:#f8f2fa;font-size:9px;font-weight:700}
+.handset-appbar{height:37px;flex:0 0 37px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #C2186844;padding:0 3px 6px}
+.handset-brand{display:flex;align-items:center;gap:5px;font-size:19px;font-weight:800;letter-spacing:-.07em;color:#fff}
+.handset-brand b{color:#ef6ba8}.handset-heart{font-size:24px;color:#ef6ba8;text-shadow:0 0 12px #C21868}
+.handset-appbar .phone-language{position:static;width:auto;height:auto;display:flex;gap:3px}
+.handset-appbar .phone-language button{border:1px solid #20CFE066;background:#21102F;color:#dffcff;border-radius:8px;padding:5px 7px;font-size:9px;font-weight:800}
+.handset-appbar .phone-language button:focus,.handset-appbar .phone-language button:hover{background:#C21868;color:#fff}
+.member-display{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:19px;border:1px solid #C2186888;background:#2b1740;box-shadow:0 0 22px #C2186822,0 0 20px #20CFE018}
+.member-display img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 32%}
+.member-display-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#100817f2)}
+.member-display-copy{position:absolute;left:13px;right:13px;bottom:12px;color:#fff;text-shadow:0 2px 8px #000}
+.member-display-kicker{font-size:8px;letter-spacing:.15em;color:#ff9aca;font-weight:900}
+.member-display-copy h2{font-size:22px;line-height:1.1;margin:5px 0 3px;color:#fff}
+.member-display-copy p{font-size:10px;line-height:1.35;margin:0;color:#f1e5ef}
+.phone-match-actions{flex:0 0 56px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phone-match-actions button{min-width:0;border:0;border-radius:13px;color:#fff;display:grid;grid-template-columns:30px 1fr;grid-template-rows:1fr 1fr;align-items:center;text-align:left;padding:7px 9px;box-shadow:0 5px 14px #0008}
+.phone-match-actions button>span{grid-row:1/3;font-size:26px;font-weight:800;text-align:center}
+.phone-match-actions button b{font-size:11px;letter-spacing:.08em;align-self:end}
+.phone-match-actions button small{font-size:8px;align-self:start;opacity:.9}
+.phone-accept{background:linear-gradient(135deg,#22d36c,#087b3c);box-shadow:0 0 16px #16B85A44!important}
+.phone-reject{background:linear-gradient(135deg,#f14a61,#a91036);box-shadow:0 0 16px #E52E4244!important}
+.phone-match-actions button:active{transform:scale(.98)}
+.handset-statusline{height:17px;flex:0 0 17px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #C2186844;padding:4px 2px 0;color:#a9edf0;font-size:8px;letter-spacing:.1em}
+.handset-statusline strong{font-size:9px;color:#e9f7f4;letter-spacing:.06em}
+.phone-keypad{height:124px;flex:0 0 124px;position:static;width:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+.phone-keypad button{border:1px solid #80547599;border-radius:9px;background:linear-gradient(145deg,#40204f,#281536);color:#fff;font-size:15px;font-weight:800;box-shadow:0 3px 7px #05020a99,inset 0 1px #ffffff18}
+.phone-keypad button.key-utility{font-size:8px;color:#a9edf0}.phone-keypad button.key-call{font-size:10px;background:linear-gradient(135deg,#C21868,#801349);border-color:#ff8bc4}
+.phone-bottom-nav{height:39px;flex:0 0 39px;position:static;width:100%;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #20CFE033;padding-top:5px}
+.phone-bottom-nav button{border:0;background:transparent;color:#d9cddd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px}
+.phone-bottom-nav button span{font-size:17px;line-height:17px}.phone-bottom-nav button small{font-size:7px;color:#bfaec6}
+.phone-bottom-nav button:focus,.phone-bottom-nav button:hover{background:#C2186828;color:#fff}
+@media(max-width:850px){.reference-phone{width:min(92vw,420px)}.reference-phone-stage{padding:4px 0}}
+@media(max-width:620px){.reference-phone{width:min(94vw,390px)}.handset-shell{padding:7px;border-radius:39px}.handset-screen{border-radius:31px;padding:11px 10px 8px;gap:6px}.handset-status{height:13px;flex-basis:13px}.handset-appbar{height:33px;flex-basis:33px}.phone-keypad{height:112px;flex-basis:112px;gap:4px}.phone-bottom-nav{height:35px;flex-basis:35px}.phone-match-actions{height:52px;flex-basis:52px}.member-display-copy h2{font-size:20px}}
+@media(max-height:740px) and (max-width:850px){.reference-phone{width:min(84vw,340px)}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="shell nav">
@@ -180,18 +221,41 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
  <p class="reference-tagline">Smarter. Kinder.<br>More Personal.</p>
  <div class="reference-benefits"><span>✓ &nbsp;Find Matches</span><span>✓ &nbsp;Get Dating Advice</span><span>✓ &nbsp;Plan Your Date</span><span>✓ &nbsp;Enjoy the Journey</span></div>
  <button class="btn primary" data-go="profile">Create your profile</button></div>
- <div class="reference-phone-stage"><div class="reference-phone-glow"></div><div class="reference-phone">
- <img class="reference-phone-art" src="assets/423-phone.webp" alt="423.singles exact smartphone reference with Jessica featured match, answer and decline controls, keypad and navigation"><div hidden><img id="dialMemberPhoto" alt=""><span id="dialMemberName"></span><span id="dialMemberMeta"></span></div>
- <div class="phone-hotspots" aria-label="Interactive smartphone controls"><small id="dialEntry" class="phone-live-status" aria-live="polite">423 · Chattanooga</small>
- <div class="phone-language"><button type="button" data-phone-lang="en" aria-label="English"></button><button type="button" data-phone-lang="es" aria-label="Español"></button></div>
- <button class="phone-hit answer-hit" id="answerMember" aria-label="Answer, interested"></button><button class="phone-hit decline-hit" id="declineMember" aria-label="Decline, not interested"></button>
- <div class="phone-keypad" aria-label="Smart keypad">
- <button data-key="1" aria-label="1"></button><button data-key="2" aria-label="2"></button><button data-key="3" aria-label="3"></button>
- <button data-key="4" aria-label="4"></button><button data-key="5" aria-label="5"></button><button data-key="6" aria-label="6"></button>
- <button data-key="7" aria-label="7"></button><button data-key="8" aria-label="8"></button><button data-key="9" aria-label="9"></button>
- <button data-key="clear" aria-label="Clear"></button><button data-key="0" aria-label="0"></button><button data-key="call" aria-label="Call"></button></div>
- <nav class="phone-bottom-nav" aria-label="Phone navigation"><button data-phone-nav="home" aria-label="Home"></button><button data-phone-nav="matches" aria-label="Matches"></button><button data-phone-nav="messages" aria-label="Messages"></button><button data-phone-nav="events" aria-label="Events"></button><button data-phone-nav="more" aria-label="More"></button></nav>
- </div></div></div></section>
+ <div class="reference-phone-stage"><div class="reference-phone-glow"></div><div class="reference-phone" aria-label="423.singles interactive smartphone">
+ <div class="handset-shell">
+  <div class="handset-screen">
+   <div class="handset-speaker" aria-hidden="true"></div>
+   <div class="handset-status"><span>9:41</span><span>● ● ● &nbsp; 100%</span></div>
+   <div class="handset-appbar">
+    <div class="handset-brand"><span class="handset-heart">♡</span><span>423.<b>singles</b></span></div>
+    <div class="phone-language"><button type="button" data-phone-lang="en" aria-label="English">EN</button><button type="button" data-phone-lang="es" aria-label="Español">ES</button></div>
+   </div>
+   <div class="member-display" aria-live="polite">
+    <img id="dialMemberPhoto" alt="Featured 423.singles member">
+    <div class="member-display-shade"></div>
+    <div class="member-display-copy"><span class="member-display-kicker">CLAUDIA'S SELECTED INTRODUCTION</span><h2 id="dialMemberName">Meet your next connection</h2><p id="dialMemberMeta">A thoughtful introduction</p></div>
+   </div>
+   <div class="phone-match-actions">
+    <button class="phone-accept" id="answerMember" type="button"><span>✓</span><b data-en="ACCEPT" data-es="ACEPTAR">ACCEPT</b><small data-en="I'm interested" data-es="Me interesa">I'm interested</small></button>
+    <button class="phone-reject" id="declineMember" type="button"><span>×</span><b data-en="REJECT" data-es="RECHAZAR">REJECT</b><small data-en="Not interested" data-es="No me interesa">Not interested</small></button>
+   </div>
+   <div class="handset-statusline"><span>AREA CODE</span><strong id="dialEntry" aria-live="polite">423 · CHATTANOOGA</strong></div>
+   <div class="phone-keypad" aria-label="Smart keypad">
+    <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+    <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+    <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+    <button type="button" data-key="clear" class="key-utility">CLEAR</button><button type="button" data-key="0">0</button><button type="button" data-key="call" class="key-call">GO</button>
+   </div>
+   <nav class="phone-bottom-nav" aria-label="Phone navigation">
+    <button type="button" data-phone-nav="home"><span>⌂</span><small>Home</small></button>
+    <button type="button" data-phone-nav="matches"><span>♡</span><small>Matches</small></button>
+    <button type="button" data-phone-nav="messages"><span>▤</span><small>Messages</small></button>
+    <button type="button" data-phone-nav="events"><span>◇</span><small>Events</small></button>
+    <button type="button" data-phone-nav="more"><span>•••</span><small>More</small></button>
+   </nav>
+  </div>
+ </div>
+</div>
 <section class="section shell" id="claudia-matchmaker" aria-labelledby="matchmakerTitle">
  <div class="panel" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:22px;align-items:center;border:1px solid #C2186877;background:linear-gradient(120deg,#351b49,#21102F)">
   <div><div class="kicker">CLAUDIA'S MATCHMAKING</div><h2 id="matchmakerTitle" style="margin:8px 0">A thoughtful introduction. <span style="color:#20CFE0">A real mutual yes.</span></h2>
