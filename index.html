@@ -137,7 +137,34 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
  .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-</style></head>
+</style>
+<style id="423-approved-phone-and-claudia-fix">
+/* Correct the visible handset and coach treatment without changing the existing product flows. */
+.reference-phone-stage{display:flex;justify-content:center;align-items:center;min-width:0}
+.reference-phone{width:min(100%,455px);max-width:455px;filter:drop-shadow(0 0 22px #C2186855) drop-shadow(0 0 42px #20CFE022)}
+.reference-phone-art{display:block;width:100%;height:auto;max-height:calc(100dvh - 92px);object-fit:contain;object-position:center}
+.reference-phone-glow{background:radial-gradient(ellipse,#C2186833 0%,#20CFE01c 42%,transparent 72%);filter:blur(32px)}
+.reference-tagline{color:#E9F7F4;text-shadow:0 0 20px #20CFE022}
+.reference-logo .heart-mark{color:#C21868;text-shadow:0 0 18px #C2186877,0 0 32px #20CFE033}
+.reference-logo em{color:#f06aa9}
+.reference-logo small{color:#a9edf0}
+.claudia-launch{border:1px solid #C21868;background:linear-gradient(120deg,#351b49,#21102F);box-shadow:0 0 24px #C2186844,0 0 28px #20CFE01c}
+.claudia-panel{border:1px solid #C2186888;background:linear-gradient(160deg,#2b1740,#21102F);box-shadow:0 20px 80px #000b,0 0 30px #C2186833}
+.claudia-head{background:linear-gradient(120deg,#421b3d,#21102F);border-bottom:1px solid #20CFE044}
+.claudia-avatar{width:66px;height:66px;flex:0 0 66px;border-radius:16px;border:1px solid #20CFE066;background:#21102F;overflow:hidden}
+.claudia-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 23%;transform:scale(2.45)}
+.claudia-head strong{color:#E9F7F4;font:700 19px "DM Sans"}
+.claudia-head small{color:#a9edf0}
+.claudia-bubble{background:#3b1b49;border:1px solid #C2186833}
+.claudia-bubble.user{background:linear-gradient(120deg,#C21868,#7e174b);color:#fff}
+.claudia-compose{border-top:1px solid #20CFE033}
+.claudia-compose input{border-color:#65445f;background:#21102F}
+.claudia-compose input:focus{border-color:#20CFE0;outline:2px solid #20CFE022}
+.claudia-compose button{background:linear-gradient(120deg,#C21868,#8e174f);color:#fff}
+@media(max-width:850px){.reference-phone{width:min(92vw,430px)}.reference-phone-art{max-height:none}}
+@media(max-width:620px){.reference-phone{width:min(94vw,410px)}.claudia-avatar{width:58px;height:58px;flex-basis:58px}}
+</style>
+</head>
 <body>
 <header class="topbar"><div class="shell nav">
  <div class="brand">423 <b>SINGLES</b><small>CONNECTIONS WITHOUT LIMITS</small></div>
@@ -306,5 +333,5 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 <button class="claudia-launch" id="claudiaLaunch" aria-expanded="false" aria-controls="claudiaPanel"><span class="cl-dot"></span> Claudia Green <span>✦</span></button>
-<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/claudia-green.webp" alt="With Claudia Green, Your AI Dating Coach"></div><div><strong>Claudia Green</strong><small>YOUR AI DATING COACH · ONLINE</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
+<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small>YOUR AI DATING COACH · ONLINE</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
 <script>(()=>{const panel=document.getElementById('claudiaPanel'),launch=document.getElementById('claudiaLaunch'),close=document.getElementById('claudiaClose'),msgs=document.getElementById('claudiaMessages'),form=document.getElementById('claudiaForm'),input=document.getElementById('claudiaInput');const open=()=>{panel.classList.add('open');launch.setAttribute('aria-expanded','true');input.focus()},shut=()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false')};launch.addEventListener('click',()=>panel.classList.contains('open')?shut():open());close.addEventListener('click',shut);document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(!v)return;const u=document.createElement('div');u.className='claudia-bubble user';u.textContent=v;msgs.append(u);input.value='';const r=document.createElement('div');r.className='claudia-bubble';r.textContent=document.documentElement.lang==='es'?'Gracias por compartirlo. Pensemos juntas en un próximo paso auténtico y cómodo.':'Thanks for sharing. Let’s find a thoughtful next step that feels authentic and comfortable.';msgs.append(r);msgs.scrollTop=msgs.scrollHeight});document.querySelectorAll('[data-phone-lang]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.phoneLang==='en'?'enBtn':'esBtn')?.click()));document.querySelectorAll('[data-phone-nav]').forEach(b=>b.addEventListener('click',()=>{const id={home:'home',matches:'selected',messages:'messages',events:'events',more:'membership'}[b.dataset.phoneNav];document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}));document.querySelectorAll('.phone-keypad [data-key]').forEach(b=>b.addEventListener('click',()=>document.querySelector('.smart-keypad [data-key="'+b.dataset.key+'"]')?.click()))})();</script></body></html>
