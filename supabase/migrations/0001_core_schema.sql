@@ -18,7 +18,7 @@ create table if not exists public.member_profiles (
   interests text[] not null default '{}',
   category_answers jsonb not null default '{}'::jsonb,
   photo_path text,
-  visibility text not null default 'active' check (visibility in ('active','paused','deleted')),
+  visibility text not null default 'paused' check (visibility in ('active','paused','deleted')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint profile_adult_only check (date_of_birth <= (current_date - interval '18 years')::date),
@@ -368,3 +368,24 @@ $$;
 
 revoke all on function public.calculate_compatibility(uuid) from public;
 grant execute on function public.calculate_compatibility(uuid) to authenticated;
+
+
+-- Every verified account begins on the Free tier; paid plans are changed only by trusted billing.
+create or replace function public.create_free_subscription_for_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.member_subscriptions(user_id,plan,status)
+  values(new.id,'free','active')
+  on conflict(user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_423_subscription on auth.users;
+create trigger on_auth_user_created_423_subscription
+after insert on auth.users
+for each row execute function public.create_free_subscription_for_new_user();
