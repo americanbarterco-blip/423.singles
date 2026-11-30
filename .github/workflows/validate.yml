@@ -1,0 +1,32 @@
+name: Validate 423.singles
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Compile every inline script block
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const html = readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No script blocks found');
+          scripts.forEach((match, index) => {
+            try { new Function(match[1]); }
+            catch (error) {
+              console.error('Inline script ' + index + ' failed:', error);
+              process.exitCode = 1;
+            }
+          });
+          if (!process.exitCode) console.log('Validated ' + scripts.length + ' inline script blocks.');
+          NODE
