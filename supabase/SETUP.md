@@ -21,7 +21,7 @@ The client must:
 - Save profiles and the 10-category questionnaire to `member_profiles`.
 - Save discovery filters to `member_preferences`.
 - Call `record_interest(target_user_id, 'yes'|'no')` for each accept/pass. Do not create a match from browser code.
-- Treat a returned `mutual: true` as the only condition for unlocking the one complimentary Matchmaker Connect.
+- Treat a returned `mutual: true` as the only condition for offering the complimentary Matchmaker Connect. Call `consume_match_connect_credit(match_id)` to atomically consume it once; the credit cannot be restored by a later rematch.
 - Read and write messages only for active matches. The database RLS policies enforce participant access.
 - Call `calculate_compatibility(target_user_id)`; show a percentage only when `ready=true`. The score compares answers both members actually submitted and is not a prediction or guarantee.
 - Read events only when published. Do not invent events in the UI.
