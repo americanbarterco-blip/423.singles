@@ -38,3 +38,16 @@ Keep the current approved front end while moving all member-sensitive behavior b
 ## Release rule
 
 Do not merge this preview branch into production or announce a public launch as complete until the production API, database, authentication, AI, payment, moderation, and legal/trust requirements above have been implemented and verified.
+
+## Backend foundation added in this branch
+
+A Supabase migration now defines the first database layer in `supabase/migrations/0001_core_schema.sql`:
+- Member profiles and preferences, with an adult-only date-of-birth constraint and date-of-birth column kept private.
+- Private interest decisions and a server-side `record_interest` RPC that creates an active match only after two YES decisions.
+- Match-gated messaging with row-level security.
+- A compatibility RPC that compares actual shared questionnaire answers and withholds a score until at least eight answers overlap.
+- Member blocks, safety reports, published events, RSVPs, subscription status, and private member-photo storage policies.
+
+Provisioning guide: `supabase/SETUP.md`.
+
+**Important:** these are repository migrations, not a provisioned backend. They have not been applied to a Supabase project, and the front end is not yet connected to Supabase Auth or its database. Email delivery, AI, payments, moderation operations, and production verification remain outstanding.
