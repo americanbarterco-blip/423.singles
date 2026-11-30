@@ -315,3 +315,56 @@ with check (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid
 drop policy if exists member_photos_delete on storage.objects;
 create policy member_photos_delete on storage.objects for delete to authenticated
 using (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+
+
+-- Compute a score only from actual answers submitted by both authenticated members.
+-- The function returns no percentage until at least 8 question answers overlap.
+create or replace function public.calculate_compatibility(target_user_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  actor uuid := auth.uid();
+  mine jsonb;
+  theirs jsonb;
+  answer_key text;
+  compared integer := 0;
+  aligned integer := 0;
+begin
+  if actor is null then raise exception 'Authentication required'; end if;
+  if target_user_id is null or target_user_id=actor then raise exception 'Invalid member'; end if;
+  if exists(select 1 from public.member_blocks b where
+    (b.blocker_id=actor and b.blocked_id=target_user_id) or
+    (b.blocker_id=target_user_id and b.blocked_id=actor)) then
+    raise exception 'Member unavailable';
+  end if;
+
+  select category_answers->'answers' into mine from public.member_profiles
+    where user_id=actor and visibility='active';
+  select category_answers->'answers' into theirs from public.member_profiles
+    where user_id=target_user_id and visibility='active';
+  if mine is null or theirs is null then
+    return jsonb_build_object('ready',false,'score',null,'answered_together',0);
+  end if;
+
+  for answer_key in select jsonb_object_keys(mine)
+  loop
+    if mine->>answer_key in ('yes','no') and theirs->>answer_key in ('yes','no') then
+      compared := compared + 1;
+      if mine->>answer_key = theirs->>answer_key then aligned := aligned + 1; end if;
+    end if;
+  end loop;
+
+  if compared < 8 then
+    return jsonb_build_object('ready',false,'score',null,'answered_together',compared);
+  end if;
+
+  return jsonb_build_object('ready',true,'score',round((aligned::numeric/compared::numeric)*100),
+    'answered_together',compared,'aligned_answers',aligned);
+end;
+$$;
+
+revoke all on function public.calculate_compatibility(uuid) from public;
+grant execute on function public.calculate_compatibility(uuid) to authenticated;
