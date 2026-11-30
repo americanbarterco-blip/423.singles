@@ -389,3 +389,31 @@ drop trigger if exists on_auth_user_created_423_subscription on auth.users;
 create trigger on_auth_user_created_423_subscription
 after insert on auth.users
 for each row execute function public.create_free_subscription_for_new_user();
+
+
+-- The complimentary Matchmaker Connect is a one-time credit per matched pair.
+-- Call only after mutual YES; it can be consumed once and is never reset by a later rematch.
+create or replace function public.consume_match_connect_credit(target_match_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  actor uuid := auth.uid();
+  changed integer;
+begin
+  if actor is null then raise exception 'Authentication required'; end if;
+  update public.matches
+    set connect_credit_granted=false
+    where id=target_match_id
+      and status='active'
+      and connect_credit_granted=true
+      and (user_a=actor or user_b=actor);
+  get diagnostics changed = row_count;
+  return changed=1;
+end;
+$$;
+
+revoke all on function public.consume_match_connect_credit(uuid) from public;
+grant execute on function public.consume_match_connect_credit(uuid) to authenticated;
