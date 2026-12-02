@@ -127,3 +127,15 @@ test("Claudia is exposed as one authenticated app-wide AI service with scoped su
   assert.match(edge, /return json\(\{ reply: answer, language, surface, saved: true \}\)/);
   assert.match(edge, /Never send messages, contact members, make bookings, spend money/);
 });
+
+test("Claudia app-wide quick actions select scoped assistance and bilingual prompts", () => {
+  assert.match(html, /data-claudia-surface="discovery"/);
+  assert.match(html, /data-claudia-surface="profile"/);
+  assert.match(html, /data-claudia-surface="messaging"/);
+  assert.match(html, /data-claudia-surface="dates"/);
+  assert.match(html, /data-claudia-surface="events"/);
+  assert.match(html, /data-claudia-surface="app_help"/);
+  assert.match(html, /let activeSurface='coach'/);
+  assert.match(html, /window\.askClaudia\(message,\{surface:activeSurface\}\)/);
+  assert.match(html, /data-prompt-es=/);
+});
