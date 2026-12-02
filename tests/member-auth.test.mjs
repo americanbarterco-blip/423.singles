@@ -143,6 +143,7 @@ test("Claudia app-wide quick actions select scoped assistance and bilingual prom
 
 
 test("423 Language and Signals dictionary is bilingual, searchable, categorized, and Claudia-connected", () => {
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
   assert.match(html, /id="language-signals"/);
   assert.match(html, /id="signalsSearch"/);
   assert.match(html, /id="signalsCategory"/);
