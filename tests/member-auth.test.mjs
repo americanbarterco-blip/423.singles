@@ -119,7 +119,7 @@ test("Claudia is exposed as one authenticated app-wide AI service with scoped su
   for (const surface of ["coach", "discovery", "profile", "messaging", "dates", "events", "app_help"]) {
     assert.ok(html.includes("'" + surface + "'"));
   }
-  assert.match(html, /window\.askClaudia\(message,\{surface:'coach'\}\)/);
+  assert.match(html, /window\.askClaudia\(message,\{surface:activeSurface\}\)/);
   const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
   assert.match(edge, /allowedSurfaces/);
   assert.match(edge, /surfaceGuidance/);
