@@ -1049,7 +1049,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  document.querySelectorAll('[data-go="events"],[data-phone-nav="events"]').forEach(b=>b.addEventListener('click',renderLiveEvents));
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderLiveEvents,{once:true});else renderLiveEvents();
 
- function activeChat(){return Array.isArray(window.chats)?window.chats[window.currentChat||0]:null;}
+ function activeChat(){return typeof chats!=='undefined'&&Array.isArray(chats)?chats[typeof currentChat==='undefined'?0:currentChat]:null;}
  function safetyToolbar(){
   const chat=activeChat(),title=document.getElementById('chatWith');
   let bar=document.getElementById('chatSafetyActions');
