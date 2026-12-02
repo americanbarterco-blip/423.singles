@@ -520,7 +520,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    es:{intro:'Inicia sesión y completa tu perfil para ver presentaciones reales.',inactive:'Activa tu perfil para recibir presentaciones.',empty:'Todavía no hay presentaciones de miembros con fotos.',error:'No se pudieron cargar las presentaciones. Inténtalo de nuevo.',interest:'Tu interés es privado hasta que la otra persona también diga que sí.',match:'¡Ambos dijeron que sí! Tienes una conexión.',passed:'Presentación omitida.',demo:'Perfil de vista previa; no se contacta a ningún miembro.'}
   };
   const t=k=>copy[language()][k];
-  const api=window.supabaseClient||window.singlesSupabase;
+  const getApi=()=>window.supabaseClient||window.singlesSupabase;
   let user=null, list=[], index=0, demoOnly=false;
   function setStatus(text){meta.textContent=text;}
   function display(m){
@@ -534,6 +534,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   }
   function advance(){if(!list.length)return;index=(index+1)%list.length;display(list[index]);}
   async function loadLive(){
+   const api=getApi();
    if(!api||!api.auth)return false;
    const {data:auth,error:authError}=await api.auth.getUser();
    if(authError||!auth.user)return false;
@@ -562,8 +563,8 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    }
   }catch(_){setStatus(t('error'));return;}
   display(list[index]);
-  accept.addEventListener('click',async function(){
-   const m=list[index];if(!m)return;
+  accept.onclick=async function(){
+   const api=getApi();const m=list[index];if(!m||!api)return;
    if(demoOnly){setStatus(t('demo'));return;}
    accept.disabled=true;reject.disabled=true;
    try{
@@ -574,9 +575,9 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
     setTimeout(advance,900);
    }catch(e){setStatus(e?.message||t('error'));}
    finally{accept.disabled=false;reject.disabled=false;}
-  });
-  reject.addEventListener('click',async function(){
-   const m=list[index];if(!m)return;
+  };
+  reject.onclick=async function(){
+   const api=getApi();const m=list[index];if(!m||!api)return;
    if(demoOnly){setStatus(t('demo'));advance();return;}
    accept.disabled=true;reject.disabled=true;
    try{
@@ -585,9 +586,10 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
     setStatus(t('passed'));advance();
    }catch(e){setStatus(e?.message||t('error'));}
    finally{accept.disabled=false;reject.disabled=false;}
-  });
+  };
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ function start(){boot().then(()=>{const api=getApi();if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange((_event)=>{list=[];index=0;boot();});});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
 
