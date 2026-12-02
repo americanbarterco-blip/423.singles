@@ -25,7 +25,7 @@ Last reviewed: 2026-12-02
 - Mutual-match-gated private messaging UI and event RSVP UI.
 - Member block/report actions.
 - Claudia Green panel and bilingual Language & Signals dictionary (40+ terms).
-- Profile-video playback is now being added to live introductions using short-lived signed URLs from the private video bucket; it still needs browser and authenticated-member verification.
+- Live introductions can play member videos using five-minute signed URLs from the private video bucket; the UI still needs browser and authenticated-member verification.
 
 ### Supabase foundation
 
