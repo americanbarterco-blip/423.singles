@@ -813,7 +813,6 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  function profileData(){
   return {display_name:$('singlesDisplayName').value.trim(),date_of_birth:$('singlesDob').value,city:$('singlesCity').value.trim()||null,area_code:'423',gender_identity:$('singlesGender').value||null,orientation:$('singlesOrientation').value||null,relationship_goal:$('singlesGoal').value||null,relationship_structure:$('singlesStructure').value||null,headline:$('singlesHeadline').value.trim()||null,bio:$('singlesBio').value.trim()||null,languages:[lang()],visibility:$('singlesVisible').checked?'active':'paused'};
  }
- function metadataProfile(){return session&&session.user&&session.user.user_metadata&&session.user.user_metadata.singles_profile||null}
  function applyAuthLanguage(){
   const labels={singlesEmail:'email',singlesPassword:'password',singlesDisplayName:'name',singlesDob:'dob',singlesCity:'city',singlesGender:'gender',singlesOrientation:'orientation',singlesGoal:'goal',singlesStructure:'structure',singlesHeadline:'headline',singlesBio:'bio'};
   Object.entries(labels).forEach(([id,key])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=t(key);});
@@ -869,11 +868,6 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    showMessage(t(data.visibility==='active'?'active':'paused')+' · '+t('signed')+': '+session.user.email);
    $('singlesAuthSubmit').hidden=true;$('singlesSignOut').hidden=false;
   }else{
-   const p=metadataProfile();
-   if(p){
-    if(p.visibility)$('singlesVisible').checked=p.visibility==='active';
-   Object.entries({singlesDisplayName:p.display_name,singlesDob:p.date_of_birth,singlesCity:p.city,singlesGender:p.gender_identity,singlesOrientation:p.orientation,singlesGoal:p.relationship_goal,singlesStructure:p.relationship_structure,singlesHeadline:p.headline,singlesBio:p.bio}).forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v;});
-   }
    setMode('profile');showMessage(t('profileNeeded'));$('singlesSignOut').hidden=false;
   }
   $('singlesAuthOpen').textContent=session.user.email||'Account';
@@ -901,7 +895,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   try{
    if(mode==='signup'){
     const p=profileData();if(!p.display_name||!age18(p.date_of_birth))return showMessage(t('missing'));
-    const {data,error}=await client.auth.signUp({email,password,options:{data:{singles_profile:p},emailRedirectTo:location.origin}});
+    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
     if(error)throw error;
     session=data.session;
     if(session){await saveProfile(p);showMessage(t('profileSaved'));await ensureProfile();}
