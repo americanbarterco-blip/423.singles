@@ -20,7 +20,7 @@ jobs:
           import { readFileSync } from 'node:fs';
           for (const file of ['index.html', 'marketing-dashboard.html']) {
             const html = readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
             if (!scripts.length) throw new Error('No script blocks found in ' + file);
             scripts.forEach((match, index) => {
               try { new Function(match[1]); }
