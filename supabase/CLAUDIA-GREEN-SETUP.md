@@ -26,7 +26,7 @@ The database migration has been applied to the shared project. The original unpr
 
 1. Confirm the existing shared project's encrypted Edge Function secret `ANTHROPIC_API_KEY` is configured. The dating coach uses the same Anthropic provider credential as the newsroom Claudia service; it is never exposed to the browser.
 2. Optional: `CLAUDIA_AI_MODEL` (defaults to `claude-sonnet-5-5`) and `CLAUDIA_AI_BASE_URL`.
-3. Deploy the `claudia-chat` Edge Function after the secret is configured.
+3. The `claudia-chat` Edge Function is deployed and active (version 1). If `ANTHROPIC_API_KEY` is missing, authenticated calls return a configuration error rather than a fake reply.
 4. Complete the 423.singles browser Supabase client and sign-up/sign-in UI. The current static preview does not yet initialize Auth.
 5. Test two independent accounts for chat-history isolation, RLS, English/Spanish, sign-out, and account deletion.
 
@@ -39,4 +39,4 @@ The database migration has been applied to the shared project. The original unpr
 
 ## Current status
 
-The dating schema and private chat-history table are now present in the shared Supabase project. The Edge Function source is prepared for deployment and uses the existing project's `ANTHROPIC_API_KEY`; secret presence has not been independently verified. Browser authentication is not yet implemented. This is not yet a live, fully functional dating service.
+The dating schema and private chat-history table are present in the shared Supabase project. The `claudia-chat` Edge Function is deployed and active, and uses the existing project's `ANTHROPIC_API_KEY`; secret presence has not been independently verified. Browser authentication is not yet implemented, so the website cannot yet call the function as a signed-in member. This is not yet a live, fully functional dating service.
