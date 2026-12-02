@@ -24,7 +24,7 @@ test("authentication supports bilingual sign-up, sign-in, password reset, and si
 test("profile reads never request private date of birth", () => {
   assert.match(html, /from\('singles_member_profiles'\)\.select\('user_id,display_name,city/);
   assert.doesNotMatch(html, /singles_member_profiles['"]\)\.select\(['"]\*['"]\)/);
-  assert.match(html, /date_of_birth:p\.date_of_birth/);
+  assert.match(html, /singlesDob:p\.date_of_birth/);
   assert.match(html, /age18\(p\.date_of_birth\)/);
 });
 
