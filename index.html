@@ -827,15 +827,19 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   mode=next;
   const signup=next==='signup'||next==='profile';
   document.querySelectorAll('[data-signup-field]').forEach(el=>el.hidden=!signup);
-  $('singlesModeSignup').hidden=next==='profile';
-  $('singlesModeLogin').hidden=next==='profile';
+  $('singlesModeSignup').hidden=next==='profile'||next==='account';
+  $('singlesModeLogin').hidden=next==='profile'||next==='account';
   $('singlesModeProfile').hidden=next!=='profile';
+  $('singlesEmail').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesPassword').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesAuthSubmit').hidden=next==='account';
   $('singlesAuthSubmit').textContent=t(next==='login'?'submitLogin':'submitCreate');
   $('singlesAuthTitle').textContent=t(next==='login'?'signin':next==='profile'?'complete':'welcome');
   $('singlesAuthIntro').textContent=t('intro');
   $('singlesForgot').hidden=next!=='login';
   $('singlesSignOut').hidden=!session;
-  $('singlesPassword').required=next!=='profile';
+  $('singlesEmail').required=next!=='profile'&&next!=='account';
+  $('singlesPassword').required=next!=='profile'&&next!=='account';
   showMessage('');applyAuthLanguage();
  }
  function open(){modal.classList.add('open');document.body.style.overflow='hidden';}
@@ -861,6 +865,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const {data,error}=await client.from('singles_member_profiles').select('user_id,display_name,city,area_code,gender_identity,orientation,relationship_goal,relationship_structure,headline,bio,languages,interests,category_answers,photo_path,visibility,created_at,updated_at').eq('user_id',session.user.id).maybeSingle();
   if(error){showMessage(error.message);return;}
   if(data){
+   setMode('account');
    showMessage(t(data.visibility==='active'?'active':'paused')+' · '+t('signed')+': '+session.user.email);
    $('singlesAuthSubmit').hidden=true;$('singlesSignOut').hidden=false;
   }else{
