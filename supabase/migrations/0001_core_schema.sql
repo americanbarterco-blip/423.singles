@@ -127,7 +127,7 @@ create index if not exists events_published_starts_idx on public.singles_events(
 
 -- updated_at trigger
 create or replace function public.singles_set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = pg_catalog, public as $
 begin new.updated_at = now(); return new; end; $$;
 
 drop trigger if exists member_profiles_updated_at on public.singles_member_profiles;
@@ -143,7 +143,7 @@ create or replace function public.singles_record_interest(target_user_id uuid, c
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
@@ -340,7 +340,7 @@ create or replace function public.singles_calculate_compatibility(target_user_id
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
@@ -392,8 +392,8 @@ create or replace function public.singles_create_free_subscription_for_new_user(
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = pg_catalog, public
+as $
 begin
   insert into public.singles_member_subscriptions(user_id,plan,status)
   values(new.user_id,'free','active')
@@ -413,7 +413,7 @@ create or replace function public.singles_consume_match_connect_credit(target_ma
 returns boolean
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
@@ -433,3 +433,11 @@ $$;
 
 revoke all on function public.singles_consume_match_connect_credit(uuid) from public;
 grant execute on function public.singles_consume_match_connect_credit(uuid) to authenticated;
+revoke all on function public.singles_record_interest(uuid,text) from public, anon;
+revoke all on function public.singles_calculate_compatibility(uuid) from public, anon;
+revoke all on function public.singles_consume_match_connect_credit(uuid) from public, anon;
+revoke all on function public.singles_create_free_subscription_for_new_user() from public, anon, authenticated;
+grant execute on function public.singles_record_interest(uuid,text) to authenticated;
+grant execute on function public.singles_calculate_compatibility(uuid) to authenticated;
+grant execute on function public.singles_consume_match_connect_credit(uuid) to authenticated;
+revoke all on function public.singles_set_updated_at() from public, anon, authenticated;
