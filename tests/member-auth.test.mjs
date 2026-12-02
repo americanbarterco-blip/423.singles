@@ -42,13 +42,12 @@ test("phone answer and decline controls call the authenticated matching RPC", ()
   assert.match(html, /singles_record_interest/);
   assert.match(html, /target_user_id:m\.user_id,choice:'yes'/);
   assert.match(html, /target_user_id:m\.user_id,choice:'no'/);
-  assert.match(html, /singles-member-photos/);
   assert.match(html, /createSignedUrl\(p\.photo_path,1800\)/);
 });
 
 test("member photos upload only to the private Singles image bucket", () => {
-  assert.match(html, /id="memberPhoto" type="file" accept="image\/jpeg,image\/png,image\/webp"/);
-  assert.match(html, /singles-member-photos/);
-  assert.match(html, /photoFile\.size>8\*1024\*1024/);
-  assert.match(html, /auth\.user\.id\+"\/"+crypto\.randomUUID\(\)/);
+  assert.ok(html.includes('id="memberPhoto" type="file" accept="image/jpeg,image/png,image/webp"'));
+  assert.ok(html.includes('photoFile.size>8*1024*1024'));
+  assert.ok(html.includes('auth.user.id+"/"+crypto.randomUUID()'));
+  assert.ok(html.includes('singles-member-photos'));
 });
