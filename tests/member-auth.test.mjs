@@ -139,3 +139,17 @@ test("Claudia app-wide quick actions select scoped assistance and bilingual prom
   assert.match(html, /window\.askClaudia\(message,\{surface:activeSurface\}\)/);
   assert.match(html, /data-prompt-es=/);
 });
+
+
+test("423 Language and Signals dictionary is bilingual, searchable, categorized, and Claudia-connected", () => {
+  assert.match(html, /id="language-signals"/);
+  assert.match(html, /id="signalsSearch"/);
+  assert.match(html, /id="signalsCategory"/);
+  for (const term of ["Rizz", "Situationship", "Ghosting", "Breadcrumbing", "DTR", "ENM", "FOMO", "IYKYK", "Green flag", "Love bombing"]) assert.ok(html.includes(term));
+  assert.match(html, /data-explain/);
+  assert.match(html, /window\.askClaudia\(prompt,\{surface:'language'\}\)/);
+  assert.match(html, /'language'\]\)/);
+  assert.match(edge, /"language"/);
+  assert.match(edge, /language: "Explain slang, acronyms, tone and possible meanings in context/);
+  assert.match(html, /No phrase tells us what another person feels/);
+});
