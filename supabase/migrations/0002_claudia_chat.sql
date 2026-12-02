@@ -14,11 +14,8 @@ alter table public.claudia_chat_messages enable row level security;
 drop policy if exists claudia_chat_read_self on public.claudia_chat_messages;
 create policy claudia_chat_read_self on public.claudia_chat_messages
   for select to authenticated using (user_id = auth.uid());
-drop policy if exists claudia_chat_insert_self on public.claudia_chat_messages;
-create policy claudia_chat_insert_self on public.claudia_chat_messages
-  for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists claudia_chat_delete_self on public.claudia_chat_messages;
 create policy claudia_chat_delete_self on public.claudia_chat_messages
   for delete to authenticated using (user_id = auth.uid());
 revoke all on public.claudia_chat_messages from anon;
-grant select, insert, delete on public.claudia_chat_messages to authenticated;
+grant select, delete on public.claudia_chat_messages to authenticated;
