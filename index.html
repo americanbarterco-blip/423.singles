@@ -650,14 +650,17 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    const profileIds=(profiles||[]).map(p=>p.user_id).filter(Boolean);
    const {data:mediaRows}=profileIds.length?await api.from('singles_member_profiles').select('user_id,video_path').in('user_id',profileIds):{data:[]};
    const videoPaths=new Map((mediaRows||[]).filter(row=>row.video_path).map(row=>[row.user_id,row.video_path]));
-   for(const p of (profiles||[])){
-    if(!p.photo_path)continue;
-    const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,300);
-    if(signedError||!signed?.signedUrl)continue;
-    let videoUrl=null;const videoPath=videoPaths.get(p.user_id);
-    if(videoPath){const {data:videoSigned,error:videoError}=await api.storage.from('singles-member-videos').createSignedUrl(videoPath,300);if(!videoError)videoUrl=videoSigned?.signedUrl||null;}
-    list.push({...p,name:p.display_name,image_url:signed.signedUrl,video_url:videoUrl});
-   }
+   const hydrated=await Promise.all((profiles||[]).map(async p=>{
+    if(!p.photo_path)return null;
+    const videoPath=videoPaths.get(p.user_id);
+    const [photoResult,videoResult]=await Promise.all([
+     api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,300),
+     videoPath?api.storage.from('singles-member-videos').createSignedUrl(videoPath,300):Promise.resolve({data:null,error:null})
+    ]);
+    if(photoResult.error||!photoResult.data?.signedUrl)return null;
+    return {...p,name:p.display_name,image_url:photoResult.data.signedUrl,video_url:videoResult.error?null:(videoResult.data?.signedUrl||null)};
+   }));
+   list.push(...hydrated.filter(Boolean));
    if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
    return true;
   }
