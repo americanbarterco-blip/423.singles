@@ -1,0 +1,7 @@
+# Supabase Edge Function configuration for 423.singles.
+# The function performs its own user-JWT verification with @supabase/server.
+# Disable the gateway's legacy JWT check so unauthenticated browser OPTIONS
+# preflight requests can reach the handler; non-OPTIONS requests are still
+# rejected unless the SDK validates an authenticated user.
+[functions.claudia-chat]
+verify_jwt = false
