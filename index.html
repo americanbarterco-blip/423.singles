@@ -575,9 +575,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    const {data:own,error:ownError}=await api.from('singles_member_profiles').select('user_id,visibility').eq('user_id',user.id).maybeSingle();
    if(ownError){setStatus(t('error'));return true;}
    if(!own||own.visibility!=='active'){setStatus(t('inactive'));name.textContent=language()==='es'?'Tu perfil':'Your profile';photo.removeAttribute('src');return true;}
-   const {data:profiles,error}=await api.from('singles_member_profiles')
-    .select('user_id,display_name,city,headline,bio,interests,photo_path,relationship_goal,visibility')
-    .eq('visibility','active').neq('user_id',user.id).limit(40);
+   const {data:profiles,error}=await api.rpc('singles_discover_members',{max_results:40});
    if(error){setStatus(t('error'));return true;}
    for(const p of (profiles||[])){
     if(!p.photo_path)continue;
@@ -621,6 +619,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    finally{accept.disabled=false;reject.disabled=false;}
   };
  }
+ window.refreshSinglesIntroductions=boot;
  function start(){boot().then(()=>{const api=getApi();if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange(()=>{boot();});});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
