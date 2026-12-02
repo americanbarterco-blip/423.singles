@@ -1,4 +1,4 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1.6.1";
 
 const MAX_MESSAGE_CHARS = 1200;
 const HISTORY_LIMIT = 16;
