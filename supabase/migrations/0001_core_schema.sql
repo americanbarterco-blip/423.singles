@@ -393,7 +393,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 begin
   insert into public.singles_member_subscriptions(user_id,plan,status)
   values(new.user_id,'free','active')
