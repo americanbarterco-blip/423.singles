@@ -74,7 +74,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       content: item.content,
     }));
     const messages = [
-      { role: "system", content: SYSTEM_PROMPT + "\\nCurrent app surface: " + surface + ". " + surfaceGuidance[surface] + (language === "es" ? "\nRespond in Spanish." : "\nRespond in English.") },
+      { role: "system", content: SYSTEM_PROMPT + "\nCurrent app surface: " + surface + ". " + surfaceGuidance[surface] + (language === "es" ? "\nRespond in Spanish." : "\nRespond in English.") },
       ...prior,
       { role: "user", content: message },
     ];
