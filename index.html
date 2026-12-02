@@ -421,7 +421,7 @@ function renderChats(){const list=document.getElementById("chatList"),title=docu
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function selectChat(i){if(!chats.length)return;currentChat=i;renderChats()}
 function startChat(i){go("messages");toast(lang==="en"?"Private messaging unlocks after a mutual YES.":"Los mensajes privados se activan después de un SÍ mutuo.")}
-function send(){if(!chats.length){toast(lang==="en"?"A mutual YES is required before private messaging.":"Se requiere un SÍ mutuo antes de los mensajes privados.");return;}const input=document.getElementById("messageInput"),v=input.value.trim();if(!v)return;chats[currentChat].msgs.push({mine:true,text:v});input.value="";renderChats();toast(t("sendToast"))}
+async function send(){const input=document.getElementById("messageInput"),v=input.value.trim();if(!v)return;const api=window.supabaseClient||window.singlesSupabase;if(!api){toast(lang==="en"?"Sign in to use private messages.":"Inicia sesión para usar los mensajes privados.");return;}if(!chats.length){toast(lang==="en"?"A mutual YES is required before private messaging.":"Se requiere un SÍ mutuo antes de los mensajes privados.");return;}const {data:auth,error:authError}=await api.auth.getUser();if(authError||!auth.user){toast(lang==="en"?"Sign in to use private messages.":"Inicia sesión para usar los mensajes privados.");return;}const active=chats[currentChat];if(!active?.matchId)return;const button=document.getElementById("sendMessage");if(button)button.disabled=true;try{const {error}=await api.from("singles_messages").insert({match_id:active.matchId,sender_id:auth.user.id,body:v});if(error)throw error;input.value="";await loadSinglesPrivateChats();toast(t("sendToast"));}catch(e){toast(e?.message||(lang==="en"?"Message could not be sent.":"No se pudo enviar el mensaje."));}finally{if(button)button.disabled=false;}}
 function toast(s){const el=document.getElementById("toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
 function likeMember(i){let a=JSON.parse(localStorage.getItem("423likes")||"[]");if(!a.includes(i))a.push(i);localStorage.setItem("423likes",JSON.stringify(a));toast(t("liked"))}
 function openMember(i){const m=members[i];document.getElementById("modalContent").innerHTML=`<div class="kicker">THE SELECTED / 423</div><h3>${m.name}, ${m.age}</h3><img src="${m.img}" style="width:100%;height:220px;object-fit:cover;border-radius:14px"><p class="muted">${m.city} · ${m.headline}</p><p>${m.bio}</p><div class="tags">${m.tags.map(x=>`<span class="tag">${x}</span>`).join("")}</div><p class="small">${lang==="en"?"Relationship intention":"Intención de relación"}: ${m.goal}</p>${m.demo?`<div class="kicker" style="margin-top:18px">${lang==="en"?"10 PROFILE CATEGORIES":"10 CATEGORÍAS DEL PERFIL"}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0">${m.categories.map((c,j)=>`<div style="background:#211a2c;border:1px solid #3b2d50;border-radius:11px;padding:10px"><div class="small">${String(j+1).padStart(2,"0")} · ${lang==="en"?categories[j][1]:catsEs[j]}</div><div style="font-size:12px;margin-top:5px">${c[1]}</div></div>`).join("")}</div><p class="small">${lang==="en"?"Fictional seed profile for layout preview; details are sample content, not verified facts about the person in the photo.":"Perfil ficticio de demostración; los datos son de ejemplo y no están verificados sobre la persona de la foto."}</p>`:""}<button class="btn primary" onclick="startChat(${i});document.getElementById('modal').classList.remove('show')">${t("message")}</button>`;document.getElementById("modal").classList.add("show")}
@@ -955,6 +955,41 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const status=document.createElement('span');status.id='singlesAuthStatus';status.textContent='';button.after(status);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButton,{once:true});else addButton();
+})();
+</script>
+
+
+<script id="423-live-private-messaging">
+(function(){
+ async function loadSinglesPrivateChats(){
+  const api=window.supabaseClient||window.singlesSupabase;
+  if(!api){chats=[];currentChat=0;renderChats();return;}
+  const {data:auth,error:authError}=await api.auth.getUser();
+  if(authError||!auth.user){chats=[];currentChat=0;renderChats();return;}
+  const userId=auth.user.id;
+  const {data:matches,error}=await api.from("singles_matches")
+   .select("id,user_a,user_b,created_at").eq("status","active")
+   .or("user_a.eq."+userId+",user_b.eq."+userId).order("created_at",{ascending:false});
+  if(error){chats=[];currentChat=0;renderChats();return;}
+  const loaded=[];
+  for(const match of (matches||[])){
+   const otherId=match.user_a===userId?match.user_b:match.user_a;
+   const [{data:profile},{data:messages}] = await Promise.all([
+    api.from("singles_member_profiles").select("display_name,city,photo_path").eq("user_id",otherId).maybeSingle(),
+    api.from("singles_messages").select("id,sender_id,body,created_at").eq("match_id",match.id).order("created_at",{ascending:true})
+   ]);
+   if(!profile)continue;
+   const name=profile.display_name||"423.singles member";
+   loaded.push({matchId:match.id,otherUserId:otherId,name,initial:name.trim().charAt(0).toUpperCase()||"4",msgs:(messages||[]).map(m=>({mine:m.sender_id===userId,text:m.body,created_at:m.created_at}))});
+  }
+  chats=loaded;currentChat=Math.min(currentChat,Math.max(0,chats.length-1));renderChats();
+ }
+ window.loadSinglesPrivateChats=loadSinglesPrivateChats;
+ document.querySelector('[data-go="messages"]')?.addEventListener("click",loadSinglesPrivateChats);
+ document.querySelector('[data-phone-nav="messages"]')?.addEventListener("click",loadSinglesPrivateChats);
+ const api=window.supabaseClient||window.singlesSupabase;
+ if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange((_event,session)=>{if(session)loadSinglesPrivateChats();else{chats=[];currentChat=0;renderChats();}});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadSinglesPrivateChats,{once:true});else loadSinglesPrivateChats();
 })();
 </script>
 
