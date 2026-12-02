@@ -57,11 +57,11 @@ Repository migrations are canonical source files. Earlier Singles schema changes
 
 ## Current release controls
 
-- Development work is on the `singles-member-auth-onboarding` branch and PR #7.
-- PR #7 remains a draft and is not merged.
-- The previous CI run #76 passed the inline-script and contract tests at its then-current commit. The subsequent profile-video changes must pass validation before they are considered verified.
+- Current consolidated development work is on the `423-singles-launch-readiness` branch and PR #8.
+- PR #8 is open and not merged; it is for development validation only.
+- CI run #89 passed on the current `main` branch, but no fresh workflow run has been recorded for the PR #8 head commit. The PR-specific video and block-aware storage tests therefore remain unverified by CI.
 - A Cloudflare preview build has reported a failure and no deployment was created for that build.
-- The deployed Claudia Edge Function is version 1; the newer app-wide surface and Language & Signals behavior in the branch has not yet been deployed.
+- The deployed Claudia Edge Function is version 1; the newer app-wide surface and Language & Signals behavior in PR #8 has not yet been deployed.
 - The `ANTHROPIC_API_KEY` secret has not been verified.
 - No live authenticated end-to-end test has been completed with two real member accounts.
 - Paid checkout is not enabled.
