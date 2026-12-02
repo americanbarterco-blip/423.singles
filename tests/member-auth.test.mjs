@@ -167,3 +167,10 @@ test("private member videos are signed for eligible active introductions and pla
   assert.match(html, /video\.play\(\)\.catch/);
   assert.match(html, /videoButton\.hidden=!m\.video_url/);
 });
+
+
+test("Claudia explains slang across app surfaces without inferring private intent", () => {
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
+  assert.match(edge, /When a member quotes slang, acronyms, or a text and asks what it means/);
+  assert.match(edge, /Never infer the sender’s feelings, identity, consent, or intentions from a phrase alone/);
+});
