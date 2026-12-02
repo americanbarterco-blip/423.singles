@@ -155,3 +155,15 @@ test("423 Language and Signals dictionary is bilingual, searchable, categorized,
   assert.match(edge, /language: "Explain slang, acronyms, tone and possible meanings in context/);
   assert.match(html, /no phrase tells us what another person feels/i);
 });
+
+
+test("private member videos are signed for eligible active introductions and played only on member action", () => {
+  assert.match(html, /id="dialMemberVideoPlay"/);
+  assert.match(html, /from\('singles_member_profiles'\)\.select\('user_id,video_path'\)\.in\('user_id',profileIds\)/);
+  assert.match(html, /from\('singles-member-videos'\)\.createSignedUrl\(videoPath,1800\)/);
+  assert.match(html, /video_url:videoUrl/);
+  assert.match(html, /video\.controls=true/);
+  assert.match(html, /video\.playsInline=true/);
+  assert.match(html, /video\.play\(\)\.catch/);
+  assert.match(html, /videoButton\.hidden=!m\.video_url/);
+});
