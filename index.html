@@ -652,10 +652,10 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    const videoPaths=new Map((mediaRows||[]).filter(row=>row.video_path).map(row=>[row.user_id,row.video_path]));
    for(const p of (profiles||[])){
     if(!p.photo_path)continue;
-    const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,1800);
+    const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,300);
     if(signedError||!signed?.signedUrl)continue;
     let videoUrl=null;const videoPath=videoPaths.get(p.user_id);
-    if(videoPath){const {data:videoSigned,error:videoError}=await api.storage.from('singles-member-videos').createSignedUrl(videoPath,1800);if(!videoError)videoUrl=videoSigned?.signedUrl||null;}
+    if(videoPath){const {data:videoSigned,error:videoError}=await api.storage.from('singles-member-videos').createSignedUrl(videoPath,300);if(!videoError)videoUrl=videoSigned?.signedUrl||null;}
     list.push({...p,name:p.display_name,image_url:signed.signedUrl,video_url:videoUrl});
    }
    if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
