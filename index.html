@@ -205,13 +205,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
 @media(max-width:620px){.reference-phone{width:min(94vw,390px)}.handset-shell{padding:7px;border-radius:39px}.handset-screen{border-radius:31px;padding:11px 10px 8px;gap:6px}.handset-status{height:13px;flex-basis:13px}.handset-appbar{height:33px;flex-basis:33px}.phone-keypad{height:112px;flex-basis:112px;gap:4px}.phone-bottom-nav{height:35px;flex-basis:35px}.phone-match-actions{height:52px;flex-basis:52px}.member-display-copy h2{font-size:20px}}
 @media(max-height:740px) and (max-width:850px){.reference-phone{width:min(84vw,340px)}}
 </style>
-</head>
+<style id="423-member-video-playback">.member-display{position:relative}.dial-video-play{position:absolute;right:12px;top:12px;z-index:4;border:1px solid #20CFE0;background:#21102Fdd;color:#fff;border-radius:22px;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 5px 18px #0008}.dial-video-play[hidden]{display:none}.dial-video-layer{position:absolute;inset:0;z-index:6;background:#08020d;display:grid;place-items:center}.dial-video-layer video{width:100%;height:100%;object-fit:contain;background:#08020d}.dial-video-close{position:absolute;right:10px;top:10px;z-index:7;border:1px solid #fff8;background:#21102Fdd;color:white;border-radius:50%;width:34px;height:34px;font-size:20px}</style>\n<style id="423-claudia-app-wide-shortcuts">.claudia-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:8px 13px;border-top:1px solid #68405f55}.claudia-shortcuts button{border:1px solid #68405f;background:#351b49;color:#fff8fc;border-radius:18px;padding:7px 10px;font-size:11px}.claudia-shortcuts button.active{border-color:#20CFE0;background:#C2186844}.claudia-shortcuts button:focus-visible{outline:2px solid #20CFE0;outline-offset:2px}</style><style id="423-language-signals-style">
+#language-signals .signals-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:10px;margin:18px 0}
+#language-signals .signals-tools input,#language-signals .signals-tools select{width:100%;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--white);padding:13px 14px;border-radius:13px}
+#language-signals .signals-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#language-signals .signal-card{background:linear-gradient(145deg,#351b49,#251332);border:1px solid #68405f;border-radius:17px;padding:16px;min-width:0}
+#language-signals .signal-card h3{font:700 18px "Space Grotesk";margin:0 0 7px;color:#20CFE0}
+#language-signals .signal-card .signal-category{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#E9F7F4}
+#language-signals .signal-card p{font-size:13px;line-height:1.55;color:var(--muted);margin:9px 0}
+#language-signals .signal-card .signal-example{color:var(--white);border-left:2px solid #C21868;padding-left:9px}
+#language-signals .signal-card button{margin-top:8px;border:1px solid #20CFE0;background:#20CFE01a;color:var(--white);border-radius:11px;padding:8px 11px;font-size:12px}
+#language-signals .signal-empty{grid-column:1/-1;padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+@media(max-width:760px){#language-signals .signals-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#language-signals .signals-tools,#language-signals .signals-grid{grid-template-columns:1fr}}
+</style></head>
 <body>
 <header class="topbar"><div class="shell nav">
  <div class="brand">423 <b>SINGLES</b><small>CONNECTIONS WITHOUT LIMITS</small></div>
  <button class="mobilemenu" id="menuBtn">☰</button>
  <nav class="navlinks" id="navlinks">
-  <button class="active" data-go="home" data-i18n="navHome">Home</button><button data-go="selected" data-i18n="navSelected">The Selected</button><button data-go="profile" data-i18n="navProfile">Build Profile</button><button data-go="compatibility" data-i18n="navMatch">Compatibility</button><button data-go="messages" data-i18n="navMessages">Messages</button><button data-go="events" data-i18n="navEvents">Events</button><button data-go="membership" data-i18n="navMember">Membership</button>
+  <button class="active" data-go="home" data-i18n="navHome">Home</button><button data-go="selected" data-i18n="navSelected">The Selected</button><button data-go="profile" data-i18n="navProfile">Build Profile</button><button data-go="compatibility" data-i18n="navMatch">Compatibility</button><button data-go="messages" data-i18n="navMessages">Messages</button><button data-go="events" data-i18n="navEvents">Events</button><button data-go="membership" data-i18n="navMember">Membership</button><button data-go="language-signals" data-en="Language & Signals" data-es="Lenguaje y señales">Language & Signals</button>
  </nav>
  <div class="lang"><button id="enBtn" class="active">EN</button><button id="esBtn">ES</button></div>
 </div></header>
@@ -232,6 +245,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
    </div>
    <div class="member-display" aria-live="polite">
     <img id="dialMemberPhoto" alt="Featured 423.singles member">
+    <button type="button" id="dialMemberVideoPlay" class="dial-video-play" hidden data-en="▶ Watch introduction" data-es="▶ Ver presentación">▶ Watch introduction</button>
     <div class="member-display-shade"></div>
     <div class="member-display-copy"><span class="member-display-kicker">CLAUDIA'S SELECTED INTRODUCTION</span><h2 id="dialMemberName">Meet your next connection</h2><p id="dialMemberMeta">A thoughtful introduction</p></div>
    </div>
@@ -347,7 +361,24 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
 </section>
 <section class="section shell" id="events"><div class="section-head"><div><div class="kicker">05 / OUT IN THE WORLD</div><h2 data-i18n="eventsTitle">Meet beyond the screen.</h2><p data-i18n="eventsSub">Curated mixers and experiences designed to make introductions easier.</p></div></div><div class="events" id="eventGrid"></div></section>
 <section class="section shell" id="membership"><div class="section-head"><div><div class="kicker">06 / THE MEMBERSHIP CLUB</div><h2 data-i18n="memberTitle">Choose your level of access.</h2><p data-i18n="memberSub">Clear benefits. No surprise charges in this preview.</p></div></div><div class="tiers" id="tierGrid"></div></section>
-</main>
+<section class="section shell" id="language-signals" aria-labelledby="signalsTitle">
+ <div class="section-head"><div><div class="kicker">07 / 423 LANGUAGE & SIGNALS</div>
+ <h2 id="signalsTitle" data-en="Understand the words between the lines." data-es="Entiende lo que hay entre líneas.">Understand the words between the lines.</h2>
+ <p class="muted" data-en="A bilingual guide to modern dating language, texting shorthand and social expressions. Meanings depend on context—no phrase tells us what another person feels." data-es="Una guía bilingüe del lenguaje actual de las citas, abreviaturas y expresiones sociales. El significado depende del contexto: ninguna frase revela por sí sola lo que otra persona siente.">A bilingual guide to modern dating language, texting shorthand and social expressions. Meanings depend on context—no phrase tells us what another person feels.</p></div></div>
+ <div class="signals-tools">
+  <input id="signalsSearch" type="search" autocomplete="off" placeholder="Search a word, phrase or acronym…" data-placeholder-en="Search a word, phrase or acronym…" data-placeholder-es="Busca una palabra, frase o abreviatura…" aria-label="Search language dictionary">
+  <select id="signalsCategory" aria-label="Filter dictionary category">
+   <option value="all" data-en="All topics" data-es="Todos los temas">All topics</option>
+   <option value="dating" data-en="Dating language" data-es="Lenguaje de citas">Dating language</option>
+   <option value="texting" data-en="Texting & abbreviations" data-es="Mensajes y abreviaturas">Texting & abbreviations</option>
+   <option value="social" data-en="Social & viral slang" data-es="Jerga social y viral">Social & viral slang</option>
+   <option value="signals" data-en="Relationship signals" data-es="Señales de relación">Relationship signals</option>
+  </select>
+ </div>
+ <p class="small muted" id="signalsCount" aria-live="polite"></p>
+ <div class="signals-grid" id="signalsGrid"></div>
+ <p class="small muted" style="margin-top:18px" data-en="Language changes quickly. Entries are explanatory, not rules for judging someone. Source inspiration: Sprout Social's social-media acronym guide; 423 definitions and Spanish explanations are independently written." data-es="El lenguaje cambia rápidamente. Estas entradas explican expresiones; no son reglas para juzgar a nadie. Referencia: la guía de acrónimos de Sprout Social; las definiciones y explicaciones en español de 423 son originales.">Language changes quickly. Entries are explanatory, not rules for judging someone. Source inspiration: Sprout Social's social-media acronym guide; 423 definitions and Spanish explanations are independently written.</p>
+</section></main>
 <footer class="footer"><div class="shell footer-inner"><div><b>423.SINGLES</b><div style="margin-top:6px" data-i18n="tagline">A more thoughtful way to connect. / Conexiones con intención.</div></div><div>© 2026 423.SINGLES · <span data-i18n="footerDemo">Interactive concept preview</span></div></div></footer>
 <div class="toast" id="toast"></div>
 
@@ -478,7 +509,32 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 <button class="claudia-launch" id="claudiaLaunch" aria-expanded="false" aria-controls="claudiaPanel"><span class="cl-dot"></span> Claudia Green <span>✦</span></button>
-<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small id="claudiaServiceStatus">AI DATING COACH · SIGN-IN REQUIRED</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
+<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small id="claudiaServiceStatus">AI DATING COACH · SIGN-IN REQUIRED</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><div class="claudia-shortcuts" aria-label="Claudia quick help">
+<button type="button" data-claudia-surface="discovery" data-prompt-en="Help me understand my compatibility and discovery preferences." data-prompt-es="Ayúdame a entender mi compatibilidad y mis preferencias de búsqueda." data-en="Matches" data-es="Compatibilidad">Matches</button>
+<button type="button" data-claudia-surface="profile" data-prompt-en="Help me improve my dating profile." data-prompt-es="Ayúdame a mejorar mi perfil de citas." data-en="My profile" data-es="Mi perfil">My profile</button>
+<button type="button" data-claudia-surface="messaging" data-prompt-en="Help me write a thoughtful, respectful message." data-prompt-es="Ayúdame a escribir un mensaje considerado y respetuoso." data-en="Messages" data-es="Mensajes">Messages</button>
+<button type="button" data-claudia-surface="dates" data-prompt-en="Help me plan a safe, enjoyable date." data-prompt-es="Ayúdame a planear una cita segura y agradable." data-en="Date ideas" data-es="Ideas para citas">Date ideas</button>
+<button type="button" data-claudia-surface="events" data-prompt-en="Help me find the right member events and plan to attend." data-prompt-es="Ayúdame a encontrar eventos para miembros y planear mi asistencia." data-en="Events" data-es="Eventos">Events</button>
+<button type="button" data-claudia-surface="app_help" data-prompt-en="Show me how to use 423.singles." data-prompt-es="Muéstrame cómo usar 423.singles." data-en="App help" data-es="Ayuda de la app">App help</button>
+</div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
+<script id="423-claudia-app-wide-api">
+(()=> {
+ const allowed=new Set(['coach','discovery','profile','messaging','dates','events','app_help','language']);
+ window.askClaudia=async function(message,options={}){
+  const api=window.supabaseClient||window.singlesSupabase;
+  if(!api||!api.functions||typeof api.functions.invoke!=='function')throw new Error('Sign in to use Claudia privately.');
+  const text=typeof message==='string'?message.trim():'';
+  if(!text||text.length>1200)throw new Error('Claudia messages must be between 1 and 1200 characters.');
+  const requested=options&&typeof options.surface==='string'?options.surface:'coach';
+  const surface=allowed.has(requested)?requested:'coach';
+  const language=document.documentElement.lang==='es'?'es':'en';
+  const {data,error}=await api.functions.invoke('claudia-chat',{body:{message:text,language,surface}});
+  if(error)throw error;
+  if(!data||typeof data.reply!=='string'||!data.reply.trim())throw new Error('Claudia returned an empty response.');
+  return data;
+ };
+})();
+</script>
 <script id="423-claudia-live-chat">
 (()=> {
  const panel=document.getElementById('claudiaPanel'),launch=document.getElementById('claudiaLaunch'),
@@ -486,6 +542,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  form=document.getElementById('claudiaForm'),input=document.getElementById('claudiaInput'),
  status=document.getElementById('claudiaServiceStatus');
  const lang=()=>document.documentElement.lang==='es'?'es':'en';
+ let activeSurface='coach';
  const copy={
   en:{ready:'AI COACH · PRIVATE CHAT',need:'SIGN IN TO CHAT',config:'Claudia is ready to connect once your 423.singles account is signed in and the private coaching service is configured.',noClient:'Private AI chat is not connected yet. Sign in to your 423.singles account after the app backend is activated.',busy:'Claudia is thinking…',error:'Claudia could not reply just now. Please try again.',send:'Send'},
   es:{ready:'ASESORA IA · CHAT PRIVADO',need:'INICIA SESIÓN PARA CHATEAR',config:'Claudia estará lista cuando inicies sesión en tu cuenta de 423.singles y el servicio privado de asesoría esté configurado.',noClient:'El chat privado con IA aún no está conectado. Inicia sesión cuando se active el backend de 423.singles.',busy:'Claudia está pensando…',error:'Claudia no pudo responder en este momento. Inténtalo de nuevo.',send:'Enviar'}
@@ -495,6 +552,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  const bubble=(text,mine=false)=>{const el=document.createElement('div');el.className='claudia-bubble'+(mine?' user':'');el.textContent=text;msgs.append(el);msgs.scrollTop=msgs.scrollHeight;return el;};
  const client=()=>window.supabaseClient||window.singlesSupabase||null;
  function updateStatus(){const c=client();if(status)status.textContent=c?copy[lang()].ready:copy[lang()].need;}
+ document.querySelectorAll('[data-claudia-surface]').forEach(button=>button.addEventListener('click',()=>{activeSurface=button.dataset.claudiaSurface||'coach';document.querySelectorAll('[data-claudia-surface]').forEach(item=>item.classList.toggle('active',item===button));input.value=button.dataset['prompt'+(lang()==='es'?'Es':'En')]||'';input.focus();}));
  launch.addEventListener('click',()=>panel.classList.contains('open')?shut():open());
  close.addEventListener('click',shut);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -509,9 +567,8 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const pending=bubble(copy[lang()].busy);
   const button=form.querySelector('button');if(button)button.disabled=true;
   try{
-   const {data,error}=await api.functions.invoke('claudia-chat',{body:{message,language:lang()}});
+   const data=await window.askClaudia(message,{surface:activeSurface});
    pending.remove();
-   if(error)throw error;
    if(!data||!data.reply)throw new Error('Empty Claudia response');
    bubble(data.reply);
    updateStatus();
@@ -556,15 +613,27 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const getApi=()=>window.supabaseClient||window.singlesSupabase;
   let user=null, list=[], index=0, demoOnly=false;
   function setStatus(text){meta.textContent=text;}
+  const videoButton=document.getElementById('dialMemberVideoPlay');
   function display(m){
-   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';setStatus(t('empty'));return;}
+   const oldLayer=photo.parentElement.querySelector('.dial-video-layer');if(oldLayer)oldLayer.remove();
+   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';if(videoButton)videoButton.hidden=true;setStatus(t('empty'));return;}
    photo.src=m.image_url||m.img||'';
    photo.alt=m.name||m.display_name||'423.singles member';
+   if(videoButton){videoButton.hidden=!m.video_url;videoButton.textContent=language()==='es'?'▶ Ver presentación':'▶ Watch introduction';}
    name.textContent=m.name||m.display_name||'Member';
    const details=[m.city,m.headline].filter(Boolean).join(' · ');
    setStatus(details|| (demoOnly?t('demo'):t('interest')));
    if(entry)entry.textContent='423 · CHATTANOOGA';
   }
+  if(videoButton)videoButton.addEventListener('click',()=>{
+   const member=list[index];if(!member?.video_url)return;
+   const layer=document.createElement('div');layer.className='dial-video-layer';
+   const video=document.createElement('video');video.src=member.video_url;video.controls=true;video.playsInline=true;video.preload='metadata';
+   const closeVideo=document.createElement('button');closeVideo.type='button';closeVideo.className='dial-video-close';closeVideo.setAttribute('aria-label','Close video');closeVideo.textContent='×';
+   closeVideo.addEventListener('click',()=>{video.pause();layer.remove();});
+   layer.append(video,closeVideo);photo.parentElement.appendChild(layer);
+   video.play().catch(()=>{});
+  });
   function advance(){if(!list.length)return;index=(index+1)%list.length;display(list[index]);}
   async function loadLive(){
    const api=getApi();
@@ -577,10 +646,16 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    if(!own||own.visibility!=='active'){setStatus(t('inactive'));name.textContent=language()==='es'?'Tu perfil':'Your profile';photo.removeAttribute('src');return true;}
    const {data:profiles,error}=await api.rpc('singles_discover_members',{max_results:40});
    if(error){setStatus(t('error'));return true;}
+   const profileIds=(profiles||[]).map(p=>p.user_id).filter(Boolean);
+   const {data:mediaRows}=profileIds.length?await api.from('singles_member_profiles').select('user_id,video_path').in('user_id',profileIds):{data:[]};
+   const videoPaths=new Map((mediaRows||[]).filter(row=>row.video_path).map(row=>[row.user_id,row.video_path]));
    for(const p of (profiles||[])){
     if(!p.photo_path)continue;
     const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,1800);
-    if(!signedError&&signed?.signedUrl)list.push({...p,name:p.display_name,image_url:signed.signedUrl});
+    if(signedError||!signed?.signedUrl)continue;
+    let videoUrl=null;const videoPath=videoPaths.get(p.user_id);
+    if(videoPath){const {data:videoSigned,error:videoError}=await api.storage.from('singles-member-videos').createSignedUrl(videoPath,1800);if(!videoError)videoUrl=videoSigned?.signedUrl||null;}
+    list.push({...p,name:p.display_name,image_url:signed.signedUrl,video_url:videoUrl});
    }
    if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
    return true;
@@ -1122,4 +1197,78 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 
-</body></html>
+<script id="423-language-signals-dictionary">
+(()=>{
+ const entries=[
+ {term:"Rizz",aliases:"charisma flirt charm",category:"social",en:"Charisma or a person's ability to create romantic interest, often through confidence or conversation.",es:"Carisma o capacidad de despertar interés romántico, a menudo mediante la confianza o la conversación.",exampleEn:"“They have great rizz” means they are naturally charming.",exampleEs:"“Tiene mucho rizz” significa que esa persona resulta muy encantadora."},
+ {term:"The ick",aliases:"ick turnoff",category:"dating",en:"A sudden feeling of discomfort or loss of attraction. The reason can be serious, minor or simply personal.",es:"Una sensación repentina de rechazo o pérdida de atracción. La causa puede ser importante, pequeña o simplemente personal.",exampleEn:"“I got the ick” means something unexpectedly put me off.",exampleEs:"“Me dio el ick” significa que algo me quitó el interés de repente."},
+ {term:"Situationship",aliases:"undefined relationship",category:"dating",en:"A romantic or intimate connection that has not been clearly defined as a relationship.",es:"Una conexión romántica o íntima que no se ha definido claramente como una relación.",exampleEn:"“Are we a situationship?” asks whether the connection is undefined.",exampleEs:"“¿Estamos en algo indefinido?” pregunta si la conexión no tiene etiquetas claras."},
+ {term:"DTR",aliases:"define the relationship",category:"dating",en:"“Define the relationship”—a conversation about what the connection means and what each person wants.",es:"“Definir la relación”: una conversación sobre qué significa la conexión y qué desea cada persona.",exampleEn:"“We should DTR” means it may be time to talk about expectations.",exampleEs:"“Deberíamos definir lo nuestro” indica que quizá toca hablar de expectativas."},
+ {term:"LTR",aliases:"long term relationship",category:"dating",en:"Long-term relationship; often used to describe a dating intention or relationship goal.",es:"Relación a largo plazo; suele describir una intención de citas o una meta de relación.",exampleEn:"“Looking for an LTR” means seeking a lasting relationship.",exampleEs:"“Busco una relación a largo plazo” expresa intención de estabilidad."},
+ {term:"FWB",aliases:"friends with benefits",category:"dating",en:"Friends with benefits: friends who also have a consensual sexual relationship without necessarily being romantic partners.",es:"Amigos con beneficios: amistades que también mantienen una relación sexual consensuada, sin ser necesariamente pareja romántica.",exampleEn:"The phrase describes an arrangement; both people should agree on boundaries.",exampleEs:"La expresión describe un acuerdo; ambas personas deben aceptar los límites."},
+ {term:"ENM",aliases:"ethical non monogamy",category:"dating",en:"Ethical non-monogamy: consensual relationship structures where people agree that dating or intimacy may involve more than two people.",es:"No monogamia ética: estructuras consensuadas en las que las personas acuerdan que las citas o la intimidad pueden incluir a más de dos personas.",exampleEn:"ENM depends on clear, informed agreement—not secrecy.",exampleEs:"La no monogamia ética requiere acuerdos claros e informados, no secretos."},
+ {term:"ONS",aliases:"one night stand",category:"dating",en:"One-night stand; a casual sexual encounter that is not expected to continue as an ongoing relationship.",es:"Encuentro sexual de una noche, sin expectativa de que continúe como relación.",exampleEn:"People may use ONS to state a preference or boundary on a profile.",exampleEs:"Alguien puede usar ONS para expresar una preferencia o límite en su perfil."},
+ {term:"Ghosting",aliases:"ghosted disappear",category:"signals",en:"Suddenly stopping communication without explanation. There may be many reasons; the term alone does not reveal why.",es:"Dejar de comunicarse de repente y sin explicación. Puede haber muchas razones; la palabra por sí sola no revela el motivo.",exampleEn:"“I was ghosted” means the other person stopped replying unexpectedly.",exampleEs:"“Me hizo ghosting” significa que la otra persona dejó de responder inesperadamente."},
+ {term:"Breadcrumbing",aliases:"breadcrumbs",category:"signals",en:"Sending occasional small signs of interest without following through on meaningful connection or plans.",es:"Enviar señales pequeñas y esporádicas de interés sin avanzar hacia una conexión o planes concretos.",exampleEn:"Repeated vague “we should meet” messages with no follow-through may feel like breadcrumbing.",exampleEs:"Repetir “deberíamos vernos” sin concretar puede sentirse como breadcrumbing."},
+ {term:"Love bombing",aliases:"lovebombing",category:"signals",en:"Overwhelming someone with intense affection, attention or promises very early on; it can be a manipulation warning sign, especially when paired with pressure or control.",es:"Abrumar a alguien con afecto, atención o promesas muy intensas al principio; puede ser una señal de manipulación, sobre todo si viene acompañada de presión o control.",exampleEn:"Grand promises combined with demands for instant commitment deserve careful attention.",exampleEs:"Las grandes promesas junto con exigencias de compromiso inmediato merecen atención."},
+ {term:"Orbiting",aliases:"social media likes views",category:"signals",en:"Ending direct communication but continuing to watch stories, like posts or remain visible online.",es:"Terminar la comunicación directa pero seguir viendo historias, dando “me gusta” o apareciendo en redes.",exampleEn:"An occasional story view does not necessarily mean someone wants to reconnect.",exampleEs:"Ver una historia de vez en cuando no significa necesariamente que alguien quiera volver."},
+ {term:"Soft launch",aliases:"soft-launch relationship",category:"social",en:"Hinting at a new relationship online without clearly showing or naming the partner.",es:"Insinuar una nueva relación en redes sin mostrar claramente ni nombrar a la pareja.",exampleEn:"A photo of two coffee cups can be a relationship soft launch.",exampleEs:"Una foto de dos tazas de café puede ser una presentación indirecta de la relación."},
+ {term:"Hard launch",aliases:"hard-launch relationship",category:"social",en:"Publicly and clearly introducing a partner or relationship on social media.",es:"Presentar públicamente y de forma clara a una pareja o relación en redes sociales.",exampleEn:"Posting a clear couple photo and tagging the partner can be a hard launch.",exampleEs:"Publicar una foto juntos y etiquetar a la pareja puede ser una presentación oficial."},
+ {term:"Green flag",aliases:"positive sign",category:"signals",en:"A positive sign of healthy compatibility, such as consistency, respect, honesty or listening.",es:"Una señal positiva de compatibilidad saludable, como la constancia, el respeto, la honestidad o saber escuchar.",exampleEn:"Respecting a boundary without arguing is a green flag.",exampleEs:"Respetar un límite sin discutirlo es una señal positiva."},
+ {term:"Red flag",aliases:"warning sign",category:"signals",en:"A warning sign that may indicate unsafe, disrespectful or incompatible behavior. Look at patterns, not one isolated awkward moment.",es:"Una señal de alerta que puede indicar conducta insegura, irrespetuosa o incompatible. Observa patrones, no un solo momento incómodo.",exampleEn:"Repeated pressure after someone says no is a serious red flag.",exampleEs:"Insistir repetidamente después de recibir un no es una señal de alerta seria."},
+ {term:"Beige flag",aliases:"quirk",category:"signals",en:"An unusual, mildly odd or neutral habit—not necessarily good or bad.",es:"Una costumbre curiosa, algo extraña o neutral; no necesariamente buena ni mala.",exampleEn:"A very specific food routine might be someone's beige flag.",exampleEs:"Una rutina muy particular con la comida podría ser su beige flag."},
+ {term:"Ick",aliases:"instant turn off",category:"dating",en:"Short form of “the ick”: a sudden turn-off or loss of attraction.",es:"Forma abreviada de “the ick”: algo que provoca rechazo o pérdida repentina de atracción.",exampleEn:"“That gave me the ick” means it unexpectedly reduced attraction.",exampleEs:"“Eso me dio el ick” significa que redujo el interés de forma inesperada."},
+ {term:"RBF",aliases:"resting face",category:"texting",en:"Resting face; a casual term for a neutral facial expression that others may misread as annoyed or unfriendly.",es:"Expresión facial neutra que otras personas pueden interpretar erróneamente como molestia o antipatía.",exampleEn:"A person's neutral expression does not tell you how they feel.",exampleEs:"La expresión neutra de alguien no revela cómo se siente."},
+ {term:"POV",aliases:"point of view",category:"social",en:"Point of view; frames a post or video from a particular perspective or imagined situation.",es:"Punto de vista; presenta una publicación o video desde una perspectiva o situación imaginada.",exampleEn:"“POV: your first date goes perfectly” sets up a scenario.",exampleEs:"“POV: tu primera cita sale perfecta” plantea una situación."},
+ {term:"FOMO",aliases:"fear of missing out",category:"texting",en:"Fear of missing out: worry that other people are having rewarding experiences without you.",es:"Miedo a perderse algo: preocupación por que otras personas disfruten experiencias interesantes sin ti.",exampleEn:"Seeing friends at an event can trigger FOMO.",exampleEs:"Ver a tus amistades en un evento puede provocar FOMO."},
+ {term:"IYKYK",aliases:"if you know you know",category:"texting",en:"“If you know, you know”—an inside reference understood by people who share the context.",es:"“Si sabes, sabes”: una referencia interna que entienden quienes comparten el contexto.",exampleEn:"A shared joke may be followed by IYKYK.",exampleEs:"Después de una broma compartida alguien puede escribir IYKYK."},
+ {term:"FR",aliases:"for real",category:"texting",en:"For real; used to show sincerity, agreement or emphasis.",es:"De verdad; se usa para mostrar sinceridad, acuerdo o énfasis.",exampleEn:"“That was a great date, FR” means the speaker genuinely thinks so.",exampleEs:"“La cita estuvo genial, FR” significa que lo dice en serio."},
+ {term:"NGL",aliases:"not gonna lie",category:"texting",en:"Not gonna lie; introduces an honest opinion or admission.",es:"No voy a mentir; introduce una opinión sincera o una confesión.",exampleEn:"“NGL, I was nervous” signals an honest admission.",exampleEs:"“NGL, estaba nervioso/a” introduce una confesión sincera."},
+ {term:"TBH",aliases:"to be honest",category:"texting",en:"To be honest; signals that the speaker is sharing a candid opinion.",es:"Para ser sincero/a; indica que la persona comparte una opinión franca.",exampleEn:"“TBH, I enjoyed talking with you” is a direct compliment.",exampleEs:"“TBH, me gustó hablar contigo” es un cumplido directo."},
+ {term:"IMO / IMHO",aliases:"in my opinion humble opinion",category:"texting",en:"In my opinion / in my humble opinion; softens a statement by framing it as personal perspective.",es:"En mi opinión / en mi humilde opinión; presenta una afirmación como punto de vista personal.",exampleEn:"“IMHO, we should choose the earlier time.”",exampleEs:"“IMHO, deberíamos elegir el horario más temprano.”"},
+ {term:"IJBOL",aliases:"i just burst out laughing",category:"texting",en:"I just burst out laughing; an expression for something genuinely funny.",es:"Me eché a reír; expresa que algo resultó muy gracioso.",exampleEn:"“IJBOL at that story” means the story made me laugh.",exampleEs:"“IJBOL con esa historia” significa que me hizo reír."},
+ {term:"LMK",aliases:"let me know",category:"texting",en:"Let me know; asks someone to share information or a decision.",es:"Avísame o hazme saber; pide que alguien comparta información o una decisión.",exampleEn:"“LMK if Saturday works for you.”",exampleEs:"“Avísame si te viene bien el sábado.”"},
+ {term:"WYD",aliases:"what you doing",category:"texting",en:"What are you doing? A casual opener that can be friendly or flirtatious depending on context.",es:"¿Qué haces? Un inicio informal que puede ser amistoso o coqueto según el contexto.",exampleEn:"WYD alone does not establish romantic interest.",exampleEs:"WYD por sí solo no demuestra interés romántico."},
+ {term:"HBU",aliases:"how about you",category:"texting",en:"How about you? Returns a question to the other person.",es:"¿Y tú? Devuelve la pregunta a la otra persona.",exampleEn:"“I like hiking. HBU?” invites the other person to share.",exampleEs:"“Me gusta caminar. ¿Y tú?” invita a la otra persona a compartir."},
+ {term:"DM",aliases:"direct message",category:"texting",en:"Direct message; a private message sent through a social platform.",es:"Mensaje directo; mensaje privado enviado a través de una red social.",exampleEn:"“Send me a DM” means continue in private messages.",exampleEs:"“Mándame un DM” significa continuar por mensaje privado."},
+ {term:"IRL",aliases:"in real life",category:"texting",en:"In real life; refers to offline, face-to-face life or meetings.",es:"En la vida real; se refiere a la vida o los encuentros fuera de internet.",exampleEn:"“Let's meet IRL” means meet in person.",exampleEs:"“Vamos a conocernos en persona” significa quedar fuera de internet."},
+ {term:"ICYMI",aliases:"in case you missed it",category:"texting",en:"In case you missed it; used to reshare or point out information.",es:"Por si te lo perdiste; se usa para volver a compartir o señalar información.",exampleEn:"“ICYMI, here's the event detail.”",exampleEs:"“Por si te lo perdiste, aquí están los detalles del evento.”"},
+ {term:"TL;DR",aliases:"too long didnt read",category:"texting",en:"Too long; didn't read. Often introduces a short summary of a longer message.",es:"Demasiado largo; no lo leí. A menudo introduce un resumen breve de un texto largo.",exampleEn:"A TL;DR can make a long event description easier to scan.",exampleEs:"Un TL;DR puede facilitar la lectura de una descripción larga."},
+ {term:"Bet",aliases:"agreement yes",category:"social",en:"A casual way to say yes, agreed or sounds good.",es:"Una forma informal de decir sí, de acuerdo o perfecto.",exampleEn:"“Meet at 7?” “Bet.”",exampleEs:"“¿Nos vemos a las 7?” “Va.”"},
+ {term:"No cap",aliases:"truth no lie",category:"social",en:"For real; honestly; used to emphasize that a statement is true. “Cap” can mean a lie.",es:"De verdad; sin mentir; se usa para enfatizar que algo es cierto. “Cap” puede significar mentira.",exampleEn:"“That was the best coffee, no cap.”",exampleEs:"“Ese fue el mejor café, no cap.”"},
+ {term:"Delulu",aliases:"delusional",category:"social",en:"Playful shorthand for delusional, often used jokingly about unrealistic optimism. It should not be used to dismiss someone's feelings.",es:"Forma juguetona de decir iluso/a, a menudo sobre un optimismo poco realista. No debe usarse para invalidar sentimientos.",exampleEn:"“I'm being delulu about this celebrity crush” is usually self-mocking.",exampleEs:"“Estoy siendo delulu con este amor platónico” suele ser una broma sobre uno mismo."},
+ {term:"Mid",aliases:"mediocre average",category:"social",en:"Mediocre, average or underwhelming.",es:"Mediocre, normal o poco impresionante.",exampleEn:"“The movie was mid” means it did not impress the speaker.",exampleEs:"“La película estuvo mid” significa que no impresionó."},
+ {term:"Ate",aliases:"ate and left no crumbs",category:"social",en:"Did exceptionally well; a strong compliment about someone's performance, style or confidence.",es:"Lo hizo extraordinariamente bien; un gran cumplido sobre el desempeño, estilo o seguridad de alguien.",exampleEn:"“You ate that outfit” means the outfit looked fantastic.",exampleEs:"“Te luciste con ese atuendo” significa que se veía increíble."},
+ {term:"Sus",aliases:"suspicious",category:"social",en:"Suspicious or questionable; something that seems off.",es:"Sospechoso o dudoso; algo que parece extraño.",exampleEn:"“That explanation sounds sus” means it seems questionable.",exampleEs:"“Esa explicación suena sospechosa” significa que parece dudosa."},
+ {term:"NPC",aliases:"non playable character",category:"social",en:"A gaming term used online to describe someone as predictable or acting without much independent thought. It can be insulting.",es:"Término de videojuegos usado en internet para describir a alguien como predecible o poco independiente. Puede ser insultante.",exampleEn:"Avoid labeling a date an NPC; it can sound demeaning.",exampleEs:"Evita llamar NPC a una cita; puede sonar despectivo."},
+ {term:"Vibe check",aliases:"mood energy",category:"social",en:"A quick informal check of someone's mood or the atmosphere between people.",es:"Una comprobación informal del ánimo de alguien o del ambiente entre personas.",exampleEn:"“Vibe check: are we both still enjoying this conversation?”",exampleEs:"“Chequeo de vibra: ¿los dos seguimos disfrutando esta conversación?”"}
+ ];
+ const grid=document.getElementById('signalsGrid'),search=document.getElementById('signalsSearch'),category=document.getElementById('signalsCategory'),count=document.getElementById('signalsCount');
+ if(!grid||!search||!category)return;
+ const isEs=()=>document.documentElement.lang==='es';
+ const labels={dating:['Dating language','Lenguaje de citas'],texting:['Texting & abbreviations','Mensajes y abreviaturas'],social:['Social & viral slang','Jerga social y viral'],signals:['Relationship signals','Señales de relación']};
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){
+  const es=isEs(),q=search.value.trim().toLowerCase(),cat=category.value;
+  const rows=entries.filter(x=>(cat==='all'||x.category===cat)&&(!q||[x.term,x.aliases,x.en,x.es,x.exampleEn,x.exampleEs].join(' ').toLowerCase().includes(q)));
+  count.textContent=es?rows.length+' términos':'Showing '+rows.length+' terms';
+  grid.innerHTML=rows.length?rows.map((x,i)=>'<article class="signal-card"><div class="signal-category">'+labels[x.category][es?1:0]+'</div><h3>'+esc(x.term)+'</h3><p>'+esc(es?x.es:x.en)+'</p><p class="signal-example">'+esc(es?x.exampleEs:x.exampleEn)+'</p><button type="button" data-explain="'+i+'" data-term="'+esc(x.term)+'" data-def="'+esc(es?x.es:x.en)+'">'+(es?'Pregúntale a Claudia':'Ask Claudia about this')+'</button></article>').join(''):'<div class="signal-empty">'+(es?'No encontramos coincidencias. Prueba otra palabra.':'No matches found. Try another word.')+'</div>';
+  grid.querySelectorAll('[data-explain]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const term=btn.dataset.term,definition=btn.dataset.def,original=btn.textContent;
+   btn.disabled=true;btn.textContent=es?'Claudia está pensando…':'Claudia is thinking…';
+   try{
+    if(typeof window.askClaudia!=='function')throw new Error(es?'El chat privado de Claudia aún no está conectado.':'Claudia’s private chat is not connected yet.');
+    const prompt=es?'Explica la expresión "'+term+'" en el contexto de las citas o mensajes. Definición inicial: '+definition+'. Aclara posibles matices y qué contexto adicional sería necesario; no supongas sentimientos ni intenciones. Responde en español.':'Explain the expression "'+term+'" in a dating or messaging context. Starting definition: '+definition+'. Clarify possible nuances and what extra context would be needed; do not assume feelings or intentions. Respond in English.';
+    const result=await window.askClaudia(prompt,{surface:'language'});
+    const answer=document.createElement('div');answer.className='signal-empty';answer.setAttribute('role','status');answer.textContent=result.reply;
+    btn.closest('.signal-card').appendChild(answer);
+   }catch(err){const answer=document.createElement('p');answer.className='signal-example';answer.textContent=err?.message||(es?'Claudia no está disponible.':'Claudia is unavailable.');btn.closest('.signal-card').appendChild(answer);}
+   finally{btn.disabled=false;btn.textContent=original;}
+  }));
+ }
+ search.addEventListener('input',render);category.addEventListener('change',render);
+ const originalSetLang=window.setLang;
+ if(typeof originalSetLang==='function')window.setLang=function(l){originalSetLang(l);category.querySelectorAll('option').forEach(o=>{if(o.dataset['en'])o.textContent=o.dataset[l]});render();};
+ render();
+})();
+</script></body></html>
