@@ -205,7 +205,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
 @media(max-width:620px){.reference-phone{width:min(94vw,390px)}.handset-shell{padding:7px;border-radius:39px}.handset-screen{border-radius:31px;padding:11px 10px 8px;gap:6px}.handset-status{height:13px;flex-basis:13px}.handset-appbar{height:33px;flex-basis:33px}.phone-keypad{height:112px;flex-basis:112px;gap:4px}.phone-bottom-nav{height:35px;flex-basis:35px}.phone-match-actions{height:52px;flex-basis:52px}.member-display-copy h2{font-size:20px}}
 @media(max-height:740px) and (max-width:850px){.reference-phone{width:min(84vw,340px)}}
 </style>
-<style id="423-claudia-app-wide-shortcuts">.claudia-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:8px 13px;border-top:1px solid #68405f55}.claudia-shortcuts button{border:1px solid #68405f;background:#351b49;color:#fff8fc;border-radius:18px;padding:7px 10px;font-size:11px}.claudia-shortcuts button.active{border-color:#20CFE0;background:#C2186844}.claudia-shortcuts button:focus-visible{outline:2px solid #20CFE0;outline-offset:2px}</style><style id="423-language-signals-style">
+<style id="423-member-video-playback">.member-display{position:relative}.dial-video-play{position:absolute;right:12px;top:12px;z-index:4;border:1px solid #20CFE0;background:#21102Fdd;color:#fff;border-radius:22px;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 5px 18px #0008}.dial-video-play[hidden]{display:none}.dial-video-layer{position:absolute;inset:0;z-index:6;background:#08020d;display:grid;place-items:center}.dial-video-layer video{width:100%;height:100%;object-fit:contain;background:#08020d}.dial-video-close{position:absolute;right:10px;top:10px;z-index:7;border:1px solid #fff8;background:#21102Fdd;color:white;border-radius:50%;width:34px;height:34px;font-size:20px}</style>\n<style id="423-claudia-app-wide-shortcuts">.claudia-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:8px 13px;border-top:1px solid #68405f55}.claudia-shortcuts button{border:1px solid #68405f;background:#351b49;color:#fff8fc;border-radius:18px;padding:7px 10px;font-size:11px}.claudia-shortcuts button.active{border-color:#20CFE0;background:#C2186844}.claudia-shortcuts button:focus-visible{outline:2px solid #20CFE0;outline-offset:2px}</style><style id="423-language-signals-style">
 #language-signals .signals-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);gap:10px;margin:18px 0}
 #language-signals .signals-tools input,#language-signals .signals-tools select{width:100%;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--white);padding:13px 14px;border-radius:13px}
 #language-signals .signals-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
@@ -245,6 +245,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
    </div>
    <div class="member-display" aria-live="polite">
     <img id="dialMemberPhoto" alt="Featured 423.singles member">
+    <button type="button" id="dialMemberVideoPlay" class="dial-video-play" hidden data-en="▶ Watch introduction" data-es="▶ Ver presentación">▶ Watch introduction</button>
     <div class="member-display-shade"></div>
     <div class="member-display-copy"><span class="member-display-kicker">CLAUDIA'S SELECTED INTRODUCTION</span><h2 id="dialMemberName">Meet your next connection</h2><p id="dialMemberMeta">A thoughtful introduction</p></div>
    </div>
@@ -612,15 +613,27 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const getApi=()=>window.supabaseClient||window.singlesSupabase;
   let user=null, list=[], index=0, demoOnly=false;
   function setStatus(text){meta.textContent=text;}
+  const videoButton=document.getElementById('dialMemberVideoPlay');
   function display(m){
-   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';setStatus(t('empty'));return;}
+   const oldLayer=photo.parentElement.querySelector('.dial-video-layer');if(oldLayer)oldLayer.remove();
+   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';if(videoButton)videoButton.hidden=true;setStatus(t('empty'));return;}
    photo.src=m.image_url||m.img||'';
    photo.alt=m.name||m.display_name||'423.singles member';
+   if(videoButton){videoButton.hidden=!m.video_url;videoButton.textContent=language()==='es'?'▶ Ver presentación':'▶ Watch introduction';}
    name.textContent=m.name||m.display_name||'Member';
    const details=[m.city,m.headline].filter(Boolean).join(' · ');
    setStatus(details|| (demoOnly?t('demo'):t('interest')));
    if(entry)entry.textContent='423 · CHATTANOOGA';
   }
+  if(videoButton)videoButton.addEventListener('click',()=>{
+   const member=list[index];if(!member?.video_url)return;
+   const layer=document.createElement('div');layer.className='dial-video-layer';
+   const video=document.createElement('video');video.src=member.video_url;video.controls=true;video.playsInline=true;video.preload='metadata';
+   const closeVideo=document.createElement('button');closeVideo.type='button';closeVideo.className='dial-video-close';closeVideo.setAttribute('aria-label','Close video');closeVideo.textContent='×';
+   closeVideo.addEventListener('click',()=>{video.pause();layer.remove();});
+   layer.append(video,closeVideo);photo.parentElement.appendChild(layer);
+   video.play().catch(()=>{});
+  });
   function advance(){if(!list.length)return;index=(index+1)%list.length;display(list[index]);}
   async function loadLive(){
    const api=getApi();
@@ -633,10 +646,16 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    if(!own||own.visibility!=='active'){setStatus(t('inactive'));name.textContent=language()==='es'?'Tu perfil':'Your profile';photo.removeAttribute('src');return true;}
    const {data:profiles,error}=await api.rpc('singles_discover_members',{max_results:40});
    if(error){setStatus(t('error'));return true;}
+   const profileIds=(profiles||[]).map(p=>p.user_id).filter(Boolean);
+   const {data:mediaRows}=profileIds.length?await api.from('singles_member_profiles').select('user_id,video_path').in('user_id',profileIds):{data:[]};
+   const videoPaths=new Map((mediaRows||[]).filter(row=>row.video_path).map(row=>[row.user_id,row.video_path]));
    for(const p of (profiles||[])){
     if(!p.photo_path)continue;
     const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,1800);
-    if(!signedError&&signed?.signedUrl)list.push({...p,name:p.display_name,image_url:signed.signedUrl});
+    if(signedError||!signed?.signedUrl)continue;
+    let videoUrl=null;const videoPath=videoPaths.get(p.user_id);
+    if(videoPath){const {data:videoSigned,error:videoError}=await api.storage.from('singles-member-videos').createSignedUrl(videoPath,1800);if(!videoError)videoUrl=videoSigned?.signedUrl||null;}
+    list.push({...p,name:p.display_name,image_url:signed.signedUrl,video_url:videoUrl});
    }
    if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
    return true;
