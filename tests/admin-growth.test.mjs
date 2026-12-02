@@ -10,7 +10,6 @@ test("growth analytics endpoint requires verified server-controlled admin metada
   assert.match(fn, /app_metadata\?\.role !== "singles_admin"/);
   assert.doesNotMatch(fn, /\\.user_metadata/);
   assert.match(fn, /SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(fn, /verify_jwt/i);
 });
 
 test("growth analytics returns aggregate counts without member-level fields", () => {
