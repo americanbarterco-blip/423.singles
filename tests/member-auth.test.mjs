@@ -45,3 +45,10 @@ test("phone answer and decline controls call the authenticated matching RPC", ()
   assert.match(html, /singles-member-photos/);
   assert.match(html, /createSignedUrl\(p\.photo_path,1800\)/);
 });
+
+test("member photos upload only to the private Singles image bucket", () => {
+  assert.match(html, /id="memberPhoto" type="file" accept="image\/jpeg,image\/png,image\/webp"/);
+  assert.match(html, /singles-member-photos/);
+  assert.match(html, /photoFile\.size>8\*1024\*1024/);
+  assert.match(html, /auth\.user\.id\+"\/"+crypto\.randomUUID\(\)/);
+});
