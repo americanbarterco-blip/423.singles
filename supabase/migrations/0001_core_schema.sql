@@ -208,6 +208,23 @@ alter table public.singles_event_rsvps enable row level security;
 alter table public.singles_safety_reports enable row level security;
 alter table public.singles_member_subscriptions enable row level security;
 
+-- Keep the shared project's public API grants least-privilege for dating objects.
+revoke all on public.singles_member_profiles, public.singles_member_preferences,
+  public.singles_member_blocks, public.singles_interest_decisions, public.singles_matches,
+  public.singles_messages, public.singles_events, public.singles_event_rsvps,
+  public.singles_safety_reports, public.singles_member_subscriptions from anon;
+
+grant select, insert, update on public.singles_member_profiles to authenticated;
+grant select, insert, update, delete on public.singles_member_preferences to authenticated;
+grant select, insert, delete on public.singles_member_blocks to authenticated;
+grant select, insert, update on public.singles_interest_decisions to authenticated;
+grant select on public.singles_matches to authenticated;
+grant select, insert on public.singles_messages to authenticated;
+grant select on public.singles_events to authenticated;
+grant select, insert, update, delete on public.singles_event_rsvps to authenticated;
+grant select, insert on public.singles_safety_reports to authenticated;
+grant select on public.singles_member_subscriptions to authenticated;
+
 -- Members can edit only their own profile; browse active profiles, excluding blocked members.
 drop policy if exists profiles_read_active on public.singles_member_profiles;
 create policy profiles_read_active on public.singles_member_profiles for select to authenticated
