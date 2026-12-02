@@ -506,57 +506,88 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 
 <script id="423-phone-live-wiring">
 (function(){
- function boot(){
+ async function boot(){
   const photo=document.getElementById('dialMemberPhoto');
   const name=document.getElementById('dialMemberName');
   const meta=document.getElementById('dialMemberMeta');
   const accept=document.getElementById('answerMember');
   const reject=document.getElementById('declineMember');
   const entry=document.getElementById('dialEntry');
-  if(!photo||!name||!meta||!accept||!reject) return;
-  let list=[];
-  try { list=members.filter(m=>m && m.img); } catch(e) {}
-  if(!list.length) {
-   name.textContent='Your next introduction';
-   meta.textContent='Member previews will appear here';
-   return;
+  if(!photo||!name||!meta||!accept||!reject)return;
+  const language=()=>document.documentElement.lang==='es'?'es':'en';
+  const copy={
+   en:{intro:'Sign in and complete your profile to see real member introductions.',inactive:'Activate your profile to receive introductions.',empty:'No member introductions with photos are available yet.',error:'Could not load introductions. Please try again.',interest:'Your interest is private until the other member independently says yes.',match:'It is a mutual YES — you have a match!',passed:'Introduction passed.',demo:'Preview profile only — no member is contacted.'},
+   es:{intro:'Inicia sesión y completa tu perfil para ver presentaciones reales.',inactive:'Activa tu perfil para recibir presentaciones.',empty:'Todavía no hay presentaciones de miembros con fotos.',error:'No se pudieron cargar las presentaciones. Inténtalo de nuevo.',interest:'Tu interés es privado hasta que la otra persona también diga que sí.',match:'¡Ambos dijeron que sí! Tienes una conexión.',passed:'Presentación omitida.',demo:'Perfil de vista previa; no se contacta a ningún miembro.'}
+  };
+  const t=k=>copy[language()][k];
+  const api=window.supabaseClient||window.singlesSupabase;
+  let user=null, list=[], index=0, demoOnly=false;
+  function setStatus(text){meta.textContent=text;}
+  function display(m){
+   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';setStatus(t('empty'));return;}
+   photo.src=m.image_url||m.img||'';
+   photo.alt=m.name||m.display_name||'423.singles member';
+   name.textContent=m.name||m.display_name||'Member';
+   const details=[m.city,m.headline].filter(Boolean).join(' · ');
+   setStatus(details|| (demoOnly?t('demo'):t('interest')));
+   if(entry)entry.textContent='423 · CHATTANOOGA';
   }
-  let index=0;
-  try { const saved=Number(localStorage.getItem('423-phone-member-index')); if(Number.isInteger(saved)&&saved>=0) index=saved%list.length; } catch(e) {}
-  function show(){
-   const m=list[index];
-   photo.src=m.img;
-   photo.alt='Featured member '+m.name;
-   name.textContent=m.name+(m.age?', '+m.age:'');
-   meta.textContent=[m.city,m.headline].filter(Boolean).join(' · ');
-   if(entry) entry.textContent='423 · CHATTANOOGA';
-   try { localStorage.setItem('423-phone-member-index',String(index)); } catch(e) {}
+  function advance(){if(!list.length)return;index=(index+1)%list.length;display(list[index]);}
+  async function loadLive(){
+   if(!api||!api.auth)return false;
+   const {data:auth,error:authError}=await api.auth.getUser();
+   if(authError||!auth.user)return false;
+   user=auth.user;
+   const {data:own,error:ownError}=await api.from('singles_member_profiles').select('user_id,visibility').eq('user_id',user.id).maybeSingle();
+   if(ownError){setStatus(t('error'));return true;}
+   if(!own||own.visibility!=='active'){setStatus(t('inactive'));name.textContent=language()==='es'?'Tu perfil':'Your profile';photo.removeAttribute('src');return true;}
+   const {data:profiles,error}=await api.from('singles_member_profiles')
+    .select('user_id,display_name,city,headline,bio,interests,photo_path,relationship_goal,visibility')
+    .eq('visibility','active').neq('user_id',user.id).limit(40);
+   if(error){setStatus(t('error'));return true;}
+   for(const p of (profiles||[])){
+    if(!p.photo_path)continue;
+    const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,1800);
+    if(!signedError&&signed?.signedUrl)list.push({...p,name:p.display_name,image_url:signed.signedUrl});
+   }
+   if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
+   return true;
   }
-  accept.addEventListener('click',function(){
-   const m=list[index];
-   try {
-    const a=JSON.parse(localStorage.getItem('423-interest')||'[]');
-    if(!a.includes(m.name)) a.push(m.name);
-    localStorage.setItem('423-interest',JSON.stringify(a));
-   } catch(e) {}
-   accept.querySelector('b').textContent=(document.documentElement.lang==='es'?'INTERÉS GUARDADO':'INTEREST SAVED');
-   meta.textContent=(document.documentElement.lang==='es'?'Solo demostración: no se notifica a ningún miembro.':'Demo only: no member is notified.');
-   accept.disabled=true;
-   setTimeout(()=>{accept.disabled=false;index=(index+1)%list.length;show();},1100);
+  try{
+   const authenticated=await loadLive();
+   if(!authenticated){
+    demoOnly=true;
+    try{list=(window.members||[]).filter(m=>m&&m.demo&&m.img);}catch(_){list=[];}
+    if(!list.length){name.textContent='423.singles';photo.removeAttribute('src');setStatus(t('intro'));return;}
+   }
+  }catch(_){setStatus(t('error'));return;}
+  display(list[index]);
+  accept.addEventListener('click',async function(){
+   const m=list[index];if(!m)return;
+   if(demoOnly){setStatus(t('demo'));return;}
+   accept.disabled=true;reject.disabled=true;
+   try{
+    const {data,error}=await api.rpc('singles_record_interest',{target_user_id:m.user_id,choice:'yes'});
+    if(error)throw error;
+    if(data&&data.mutual){setStatus(t('match'));if(typeof toast==='function')toast(t('match'));}
+    else{setStatus(t('interest'));if(typeof toast==='function')toast(t('interest'));}
+    setTimeout(advance,900);
+   }catch(e){setStatus(e?.message||t('error'));}
+   finally{accept.disabled=false;reject.disabled=false;}
   });
-  reject.addEventListener('click',function(){
-   const m=list[index];
-   try {
-    const a=JSON.parse(localStorage.getItem('423-passed')||'[]');
-    if(!a.includes(m.name)) a.push(m.name);
-    localStorage.setItem('423-passed',JSON.stringify(a));
-   } catch(e) {}
-   index=(index+1)%list.length; show();
+  reject.addEventListener('click',async function(){
+   const m=list[index];if(!m)return;
+   if(demoOnly){setStatus(t('demo'));advance();return;}
+   accept.disabled=true;reject.disabled=true;
+   try{
+    const {error}=await api.rpc('singles_record_interest',{target_user_id:m.user_id,choice:'no'});
+    if(error)throw error;
+    setStatus(t('passed'));advance();
+   }catch(e){setStatus(e?.message||t('error'));}
+   finally{accept.disabled=false;reject.disabled=false;}
   });
-  show();
  }
- if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
- else boot();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
 
