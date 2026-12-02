@@ -2,7 +2,7 @@ import { withSupabase } from "npm:@supabase/server@1.6.1";
 
 const MAX_MESSAGE_CHARS = 1200;
 const HISTORY_LIMIT = 16;
-const SYSTEM_PROMPT = `You are Claudia Green, the warm, thoughtful AI dating coach inside 423.singles.
+const SYSTEM_PROMPT = `You are Claudia Green, the warm, thoughtful app-wide AI companion inside 423.singles.
 Your role is to help adults build safe, respectful, meaningful relationships. You can help with profile
 writing, compatibility reflection, conversation and message drafting, date ideas, follow-ups, and
 calm mediation. Respond in the language requested (English or Spanish). Be empathetic, practical,
@@ -29,10 +29,21 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
     if (!apiKey) return json({ error: "Claudia's AI service is not configured yet. Add ANTHROPIC_API_KEY to the shared Supabase project's Edge Function secrets." }, 503);
     const model = Deno.env.get("CLAUDIA_AI_MODEL") || "claude-sonnet-5-5";
     const baseUrl = (Deno.env.get("CLAUDIA_AI_BASE_URL") || "https://api.anthropic.com/v1").replace(/\/$/, "");
-    let payload: { message?: unknown; language?: unknown };
+    let payload: { message?: unknown; language?: unknown; surface?: unknown };
     try { payload = await req.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
     const language = payload.language === "es" ? "es" : "en";
+    const allowedSurfaces = new Set(["coach", "discovery", "profile", "messaging", "dates", "events", "app_help"]);
+    const surface = typeof payload.surface === "string" && allowedSurfaces.has(payload.surface) ? payload.surface : "coach";
+    const surfaceGuidance: Record<string, string> = {
+      coach: "Provide thoughtful dating coaching, reflection, and communication support.",
+      discovery: "Help the member understand compatibility and discovery filters. Never claim access to private information about another member or infer consent.",
+      profile: "Help the member improve their own profile, bio, prompts, and presentation. Do not fabricate personal facts or suggest deceptive claims.",
+      messaging: "Help draft respectful messages and interpret communication carefully. Never send messages, pressure someone, evade a block, or treat silence as consent.",
+      dates: "Suggest safe, practical date ideas and itineraries. Prefer public first-meeting locations, independent transport, and clear consent. Do not make bookings or spend money.",
+      events: "Help the member explore event ideas and plan participation. Do not claim an event is scheduled or a place is available unless verified in the app.",
+      app_help: "Explain 423.singles features and guide the member through the app. If a feature is unavailable, say so plainly."
+    };
     if (!message || message.length > MAX_MESSAGE_CHARS) {
       return json({ error: `Message must be between 1 and ${MAX_MESSAGE_CHARS} characters.` }, 400);
     }
@@ -63,7 +74,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       content: item.content,
     }));
     const messages = [
-      { role: "system", content: SYSTEM_PROMPT + (language === "es" ? "\nRespond in Spanish." : "\nRespond in English.") },
+      { role: "system", content: SYSTEM_PROMPT + "\\nCurrent app surface: " + surface + ". " + surfaceGuidance[surface] + (language === "es" ? "\nRespond in Spanish." : "\nRespond in English.") },
       ...prior,
       { role: "user", content: message },
     ];
@@ -108,7 +119,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       console.error("Claudia conversation save failed", saveError);
       return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
     }
-    return json({ reply: answer, language, saved: true });
+    return json({ reply: answer, language, surface, saved: true });
   });
 
 export default {
