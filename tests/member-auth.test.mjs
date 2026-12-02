@@ -21,11 +21,16 @@ test("authentication supports bilingual sign-up, sign-in, password reset, and si
   assert.match(html, /Iniciar sesión/);
 });
 
-test("profile reads never request private date of birth", () => {
+test("profile reads omit private date of birth and profile data is not copied into shared Auth metadata", () => {
   assert.match(html, /from\('singles_member_profiles'\)\.select\('user_id,display_name,city/);
   assert.doesNotMatch(html, /singles_member_profiles['"]\)\.select\(['"]\*['"]\)/);
-  assert.match(html, /singlesDob:p\.date_of_birth/);
+  assert.doesNotMatch(html, /user_metadata|singles_profile/);
   assert.match(html, /age18\(p\.date_of_birth\)/);
+});
+
+test("member controls profile visibility explicitly and defaults to private", () => {
+  assert.match(html, /id="singlesVisible" type="checkbox"/);
+  assert.match(html, /visibility:\$\('singlesVisible'\)\.checked\?'active':'paused'/);
 });
 
 test("Claudia receives the authenticated shared browser client", () => {
