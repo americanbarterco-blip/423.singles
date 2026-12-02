@@ -28,6 +28,5 @@ test("chat history is private and cannot be forged by browser clients", () => {
   assert.match(migration, /using \(user_id = auth\.uid\(\)\)/i);
   assert.match(migration, /revoke all on public\.claudia_chat_messages from anon/i);
   assert.match(migration, /grant select, delete on public\.claudia_chat_messages to authenticated/i);
-  assert.match(migration, /for insert[\s\S]*?to authenticated[\s\S]*?with check/i) === false;
   assert.doesNotMatch(migration, /create policy[\s\S]*?for insert[\s\S]*?claudia_chat_messages/i);
 });
