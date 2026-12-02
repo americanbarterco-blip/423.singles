@@ -33,7 +33,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
     try { payload = await req.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
     const language = payload.language === "es" ? "es" : "en";
-    const allowedSurfaces = new Set(["coach", "discovery", "profile", "messaging", "dates", "events", "app_help"]);
+    const allowedSurfaces = new Set(["coach", "discovery", "profile", "messaging", "dates", "events", "app_help", "language"]);
     const surface = typeof payload.surface === "string" && allowedSurfaces.has(payload.surface) ? payload.surface : "coach";
     const surfaceGuidance: Record<string, string> = {
       coach: "Provide thoughtful dating coaching, reflection, and communication support.",
@@ -42,7 +42,8 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       messaging: "Help draft respectful messages and interpret communication carefully. Never send messages, pressure someone, evade a block, or treat silence as consent.",
       dates: "Suggest safe, practical date ideas and itineraries. Prefer public first-meeting locations, independent transport, and clear consent. Do not make bookings or spend money.",
       events: "Help the member explore event ideas and plan participation. Do not claim an event is scheduled or a place is available unless verified in the app.",
-      app_help: "Explain 423.singles features and guide the member through the app. If a feature is unavailable, say so plainly."
+      app_help: "Explain 423.singles features and guide the member through the app. If a feature is unavailable, say so plainly.",
+      language: "Explain slang, acronyms, tone and possible meanings in context. Distinguish common usage from certainty, note when terms vary by community or region, ask for surrounding context when needed, and never infer a sender’s feelings, identity, consent or intentions from a phrase alone."
     };
     if (!message || message.length > MAX_MESSAGE_CHARS) {
       return json({ error: `Message must be between 1 and ${MAX_MESSAGE_CHARS} characters.` }, 400);
