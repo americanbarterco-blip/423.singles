@@ -22,8 +22,10 @@ tools. The 423.news project and its credentials/data remain separate and are not
    - `OPENAI_API_KEY` — provider key, server-side secret only.
    - `CLAUDIA_AI_MODEL` — optional; defaults to `gpt-4.1-mini`.
    - `CLAUDIA_AI_BASE_URL` — optional OpenAI-compatible endpoint; defaults to OpenAI.
-5. Configure the front end's authenticated Supabase client as `window.supabaseClient` and provide the project's URL and publishable key through the app's normal configuration. Never put the provider key or Supabase secret key in browser code.
-6. Test sign-up/sign-in, private chat, history isolation across two test accounts, Spanish, sign-out, and account deletion before launch.
+5. Complete and test the 423.singles sign-up/sign-in UI. The current static preview does **not** yet provide live Supabase Auth screens; this PR only connects the coach panel to a client once one exists.
+6. Configure the authenticated Supabase client as `window.supabaseClient` and provide the project's URL and publishable key through the app's normal configuration. Never put the provider key or Supabase secret key in browser code.
+7. Disclose that coaching messages are sent to the configured AI provider for inference, and obtain the required user consent before enabling chat.
+8. Test sign-up/sign-in, private chat, history isolation across two test accounts, Spanish, sign-out, and account deletion before launch.
 
 The Edge Function requires a valid signed-in user JWT. Anonymous visitors see a sign-in/configuration message, not an insecure public AI endpoint.
 
