@@ -1,4 +1,4 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1.6.1";
 
 const MAX_MESSAGE_CHARS = 1200;
 const HISTORY_LIMIT = 16;
@@ -25,10 +25,10 @@ function json(body: unknown, status = 200) {
 
 const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
-    if (!apiKey) return json({ error: "Claudia's AI service is not configured yet." }, 503);
-    const model = Deno.env.get("CLAUDIA_AI_MODEL") || "gpt-4.1-mini";
-    const baseUrl = (Deno.env.get("CLAUDIA_AI_BASE_URL") || "https://api.openai.com/v1").replace(/\/$/, "");
+    const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!apiKey) return json({ error: "Claudia's AI service is not configured yet. Add ANTHROPIC_API_KEY to the shared Supabase project's Edge Function secrets." }, 503);
+    const model = Deno.env.get("CLAUDIA_AI_MODEL") || "claude-sonnet-5-5";
+    const baseUrl = (Deno.env.get("CLAUDIA_AI_BASE_URL") || "https://api.anthropic.com/v1").replace(/\/$/, "");
     let payload: { message?: unknown; language?: unknown };
     try { payload = await req.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
@@ -42,7 +42,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
     // Basic per-member throttle: 20 stored turns (10 exchanges) per rolling minute.
     const since = new Date(Date.now() - 60_000).toISOString();
     const { count: recentCount, error: rateError } = await ctx.supabase
-      .from("claudia_chat_messages")
+      .from("singles_claudia_chat_messages")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .gte("created_at", since);
@@ -51,7 +51,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
 
     // RLS scopes this history to the authenticated member only.
     const { data: history, error: historyError } = await ctx.supabase
-      .from("claudia_chat_messages")
+      .from("singles_claudia_chat_messages")
       .select("role,content")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
@@ -70,10 +70,16 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
 
     let answer = "";
     try {
-      const response = await fetch(`${baseUrl}/chat/completions`, {
+      const providerMessages = messages.filter((item) => item.role !== "system");
+      const systemPrompt = messages.find((item) => item.role === "system")?.content || SYSTEM_PROMPT;
+      const response = await fetch(`${baseUrl}/messages`, {
         method: "POST",
-        headers: { "authorization": `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ model, messages, temperature: 0.65, max_tokens: 650 }),
+        headers: {
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ model, system: systemPrompt, messages: providerMessages, temperature: 0.65, max_tokens: 700 }),
         signal: AbortSignal.timeout(25000),
       });
       if (!response.ok) {
@@ -82,7 +88,11 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
         return json({ error: "Claudia is temporarily unavailable. Please try again shortly." }, 502);
       }
       const result = await response.json();
-      answer = result?.choices?.[0]?.message?.content?.trim() || "";
+      answer = (result?.content || [])
+        .filter((block: { type?: string; text?: string }) => block.type === "text")
+        .map((block: { text?: string }) => block.text || "")
+        .join("\\n")
+        .trim();
     } catch (error) {
       console.error("Claudia provider request failed", error);
       return json({ error: "Claudia could not reach her AI service. Please try again." }, 502);
@@ -93,7 +103,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       { user_id: userId, role: "user", content: message, language },
       { user_id: userId, role: "assistant", content: answer, language },
     ];
-    const { error: saveError } = await ctx.supabaseAdmin.from("claudia_chat_messages").insert(rows);
+    const { error: saveError } = await ctx.supabaseAdmin.from("singles_claudia_chat_messages").insert(rows);
     if (saveError) {
       console.error("Claudia conversation save failed", saveError);
       return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
@@ -103,12 +113,19 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
 
 export default {
   fetch: async (req: Request) => {
-    const corsHeaders = {
-      "access-control-allow-origin": "*",
+    const origin = req.headers.get("origin") || "";
+    const allowedOrigins = new Set([
+      "https://423.singles",
+      "https://www.423.singles",
+      "https://423-singles.americanbarterco.workers.dev",
+    ]);
+    const corsHeaders: Record<string, string> = {
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
       "access-control-max-age": "86400",
+      "vary": "Origin",
     };
+    if (allowedOrigins.has(origin)) corsHeaders["access-control-allow-origin"] = origin;
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     const response = await authenticatedHandler(req);
     const headers = new Headers(response.headers);

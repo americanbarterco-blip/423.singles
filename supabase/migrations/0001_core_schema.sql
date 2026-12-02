@@ -1,8 +1,8 @@
--- 423.singles core schema — Supabase PostgreSQL
--- Apply only to a dedicated Supabase project after review.
+-- 423.singles isolated core schema objects for the shared 423.rent Supabase project
+-- All dating objects use singles_ prefixes to avoid collisions with news and rental services in the shared Supabase project.
 create extension if not exists pgcrypto;
 
-create table if not exists public.member_profiles (
+create table if not exists public.singles_member_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 40),
   date_of_birth date not null,
@@ -25,8 +25,8 @@ create table if not exists public.member_profiles (
   constraint category_answers_object check (jsonb_typeof(category_answers) = 'object')
 );
 
-create table if not exists public.member_preferences (
-  user_id uuid primary key references public.member_profiles(user_id) on delete cascade,
+create table if not exists public.singles_member_preferences (
+  user_id uuid primary key references public.singles_member_profiles(user_id) on delete cascade,
   min_age integer not null default 18 check (min_age >= 18),
   max_age integer not null default 99 check (max_age >= min_age and max_age <= 110),
   preferred_genders text[] not null default '{}',
@@ -37,7 +37,7 @@ create table if not exists public.member_preferences (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.member_blocks (
+create table if not exists public.singles_member_blocks (
   blocker_id uuid not null references auth.users(id) on delete cascade,
   blocked_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -45,7 +45,7 @@ create table if not exists public.member_blocks (
   check (blocker_id <> blocked_id)
 );
 
-create table if not exists public.interest_decisions (
+create table if not exists public.singles_interest_decisions (
   from_user_id uuid not null references auth.users(id) on delete cascade,
   to_user_id uuid not null references auth.users(id) on delete cascade,
   decision text not null check (decision in ('yes','no')),
@@ -54,7 +54,7 @@ create table if not exists public.interest_decisions (
   check (from_user_id <> to_user_id)
 );
 
-create table if not exists public.matches (
+create table if not exists public.singles_matches (
   id uuid primary key default gen_random_uuid(),
   user_a uuid not null references auth.users(id) on delete cascade,
   user_b uuid not null references auth.users(id) on delete cascade,
@@ -66,16 +66,16 @@ create table if not exists public.matches (
   unique(user_a,user_b)
 );
 
-create table if not exists public.messages (
+create table if not exists public.singles_messages (
   id uuid primary key default gen_random_uuid(),
-  match_id uuid not null references public.matches(id) on delete cascade,
+  match_id uuid not null references public.singles_matches(id) on delete cascade,
   sender_id uuid not null references auth.users(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 4000),
   created_at timestamptz not null default now(),
   read_at timestamptz
 );
 
-create table if not exists public.events (
+create table if not exists public.singles_events (
   id uuid primary key default gen_random_uuid(),
   title_en text not null,
   title_es text not null,
@@ -90,26 +90,26 @@ create table if not exists public.events (
   check (ends_at is null or ends_at > starts_at)
 );
 
-create table if not exists public.event_rsvps (
-  event_id uuid not null references public.events(id) on delete cascade,
+create table if not exists public.singles_event_rsvps (
+  event_id uuid not null references public.singles_events(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   status text not null default 'interested' check (status in ('interested','going','cancelled')),
   created_at timestamptz not null default now(),
   primary key(event_id,user_id)
 );
 
-create table if not exists public.safety_reports (
+create table if not exists public.singles_safety_reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id uuid not null references auth.users(id) on delete cascade,
   reported_user_id uuid references auth.users(id) on delete set null,
-  match_id uuid references public.matches(id) on delete set null,
+  match_id uuid references public.singles_matches(id) on delete set null,
   reason text not null check (char_length(reason) between 3 and 100),
   details text check (details is null or char_length(details) <= 4000),
   status text not null default 'open' check (status in ('open','reviewing','resolved','dismissed')),
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.member_subscriptions (
+create table if not exists public.singles_member_subscriptions (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free','plus','premium')),
   status text not null default 'inactive' check (status in ('inactive','trialing','active','past_due','cancelled')),
@@ -119,53 +119,53 @@ create table if not exists public.member_subscriptions (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists matches_user_a_idx on public.matches(user_a,status);
-create index if not exists matches_user_b_idx on public.matches(user_b,status);
-create index if not exists messages_match_created_idx on public.messages(match_id,created_at);
-create index if not exists profiles_visibility_idx on public.member_profiles(visibility);
-create index if not exists events_published_starts_idx on public.events(published,starts_at);
+create index if not exists matches_user_a_idx on public.singles_matches(user_a,status);
+create index if not exists matches_user_b_idx on public.singles_matches(user_b,status);
+create index if not exists messages_match_created_idx on public.singles_messages(match_id,created_at);
+create index if not exists profiles_visibility_idx on public.singles_member_profiles(visibility);
+create index if not exists events_published_starts_idx on public.singles_events(published,starts_at);
 
 -- updated_at trigger
-create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+create or replace function public.singles_set_updated_at()
+returns trigger language plpgsql set search_path = pg_catalog, public as $
 begin new.updated_at = now(); return new; end; $$;
 
-drop trigger if exists member_profiles_updated_at on public.member_profiles;
-create trigger member_profiles_updated_at before update on public.member_profiles
-for each row execute function public.set_updated_at();
+drop trigger if exists member_profiles_updated_at on public.singles_member_profiles;
+create trigger member_profiles_updated_at before update on public.singles_member_profiles
+for each row execute function public.singles_set_updated_at();
 
-drop trigger if exists member_preferences_updated_at on public.member_preferences;
-create trigger member_preferences_updated_at before update on public.member_preferences
-for each row execute function public.set_updated_at();
+drop trigger if exists member_preferences_updated_at on public.singles_member_preferences;
+create trigger member_preferences_updated_at before update on public.singles_member_preferences
+for each row execute function public.singles_set_updated_at();
 
 -- Record a private YES/NO. A chat match is created only when both sides chose YES.
-create or replace function public.record_interest(target_user_id uuid, choice text)
+create or replace function public.singles_record_interest(target_user_id uuid, choice text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
   low_id uuid;
   high_id uuid;
   mutual boolean := false;
-  match_row public.matches;
+  match_row public.singles_matches;
 begin
   if actor is null then raise exception 'Authentication required'; end if;
   if target_user_id is null or target_user_id = actor then raise exception 'Invalid member'; end if;
   if choice not in ('yes','no') then raise exception 'Invalid decision'; end if;
-  if not exists(select 1 from public.member_profiles p where p.user_id=actor and p.visibility='active')
-     or not exists(select 1 from public.member_profiles p where p.user_id=target_user_id and p.visibility='active') then
+  if not exists(select 1 from public.singles_member_profiles p where p.user_id=actor and p.visibility='active')
+     or not exists(select 1 from public.singles_member_profiles p where p.user_id=target_user_id and p.visibility='active') then
     raise exception 'Member unavailable';
   end if;
-  if exists(select 1 from public.member_blocks b where
+  if exists(select 1 from public.singles_member_blocks b where
       (b.blocker_id=actor and b.blocked_id=target_user_id) or
       (b.blocker_id=target_user_id and b.blocked_id=actor)) then
     raise exception 'Member unavailable';
   end if;
 
-  insert into public.interest_decisions(from_user_id,to_user_id,decision)
+  insert into public.singles_interest_decisions(from_user_id,to_user_id,decision)
   values(actor,target_user_id,choice)
   on conflict(from_user_id,to_user_id) do update
     set decision=excluded.decision, decided_at=now();
@@ -174,16 +174,16 @@ begin
   high_id := greatest(actor,target_user_id);
 
   if choice='no' then
-    update public.matches set status='ended',ended_at=now()
+    update public.singles_matches set status='ended',ended_at=now()
       where user_a=low_id and user_b=high_id and status='active';
     return jsonb_build_object('mutual',false,'match_id',null,'status','passed');
   end if;
 
-  mutual := exists(select 1 from public.interest_decisions d
+  mutual := exists(select 1 from public.singles_interest_decisions d
     where d.from_user_id=target_user_id and d.to_user_id=actor and d.decision='yes');
 
   if mutual then
-    insert into public.matches(user_a,user_b,status,connect_credit_granted)
+    insert into public.singles_matches(user_a,user_b,status,connect_credit_granted)
     values(low_id,high_id,'active',true)
     on conflict(user_a,user_b) do update set status='active',ended_at=null
     returning * into match_row;
@@ -194,136 +194,159 @@ begin
 end;
 $$;
 
-revoke all on function public.record_interest(uuid,text) from public;
-grant execute on function public.record_interest(uuid,text) to authenticated;
+revoke all on function public.singles_record_interest(uuid,text) from public;
+grant execute on function public.singles_record_interest(uuid,text) to authenticated;
 
-alter table public.member_profiles enable row level security;
-alter table public.member_preferences enable row level security;
-alter table public.member_blocks enable row level security;
-alter table public.interest_decisions enable row level security;
-alter table public.matches enable row level security;
-alter table public.messages enable row level security;
-alter table public.events enable row level security;
-alter table public.event_rsvps enable row level security;
-alter table public.safety_reports enable row level security;
-alter table public.member_subscriptions enable row level security;
+alter table public.singles_member_profiles enable row level security;
+alter table public.singles_member_preferences enable row level security;
+alter table public.singles_member_blocks enable row level security;
+alter table public.singles_interest_decisions enable row level security;
+alter table public.singles_matches enable row level security;
+alter table public.singles_messages enable row level security;
+alter table public.singles_events enable row level security;
+alter table public.singles_event_rsvps enable row level security;
+alter table public.singles_safety_reports enable row level security;
+alter table public.singles_member_subscriptions enable row level security;
+
+-- Keep the shared project's public API grants least-privilege for dating objects.
+revoke all on public.singles_member_profiles, public.singles_member_preferences,
+  public.singles_member_blocks, public.singles_interest_decisions, public.singles_matches,
+  public.singles_messages, public.singles_events, public.singles_event_rsvps,
+  public.singles_safety_reports, public.singles_member_subscriptions from anon;
+
+grant insert, update on public.singles_member_profiles to authenticated;
+revoke select on public.singles_member_profiles from authenticated, anon;
+grant select (
+  user_id, display_name, city, area_code, gender_identity, orientation,
+  relationship_goal, relationship_structure, headline, bio, languages,
+  interests, category_answers, photo_path, visibility, created_at, updated_at
+) on public.singles_member_profiles to authenticated;
+grant select, insert, update, delete on public.singles_member_preferences to authenticated;
+grant select, insert, delete on public.singles_member_blocks to authenticated;
+grant select, insert, update on public.singles_interest_decisions to authenticated;
+grant select on public.singles_matches to authenticated;
+grant select, insert on public.singles_messages to authenticated;
+grant select on public.singles_events to authenticated;
+grant select, insert, update, delete on public.singles_event_rsvps to authenticated;
+grant select, insert on public.singles_safety_reports to authenticated;
+grant select on public.singles_member_subscriptions to authenticated;
 
 -- Members can edit only their own profile; browse active profiles, excluding blocked members.
-drop policy if exists profiles_read_active on public.member_profiles;
-create policy profiles_read_active on public.member_profiles for select to authenticated
+drop policy if exists profiles_read_active on public.singles_member_profiles;
+create policy profiles_read_active on public.singles_member_profiles for select to authenticated
 using (
   (user_id=auth.uid() or visibility='active')
-  and not exists(select 1 from public.member_blocks b where
+  and not exists(select 1 from public.singles_member_blocks b where
     (b.blocker_id=auth.uid() and b.blocked_id=user_id) or
     (b.blocker_id=user_id and b.blocked_id=auth.uid()))
 );
-drop policy if exists profiles_insert_self on public.member_profiles;
-create policy profiles_insert_self on public.member_profiles for insert to authenticated
+drop policy if exists profiles_insert_self on public.singles_member_profiles;
+create policy profiles_insert_self on public.singles_member_profiles for insert to authenticated
 with check (user_id=auth.uid() and visibility in ('active','paused'));
-drop policy if exists profiles_update_self on public.member_profiles;
-create policy profiles_update_self on public.member_profiles for update to authenticated
+drop policy if exists profiles_update_self on public.singles_member_profiles;
+create policy profiles_update_self on public.singles_member_profiles for update to authenticated
 using (user_id=auth.uid()) with check (user_id=auth.uid() and visibility in ('active','paused','deleted'));
 
-drop policy if exists preferences_self on public.member_preferences;
-create policy preferences_self on public.member_preferences for all to authenticated
+drop policy if exists preferences_self on public.singles_member_preferences;
+create policy preferences_self on public.singles_member_preferences for all to authenticated
 using (user_id=auth.uid()) with check (user_id=auth.uid());
 
-drop policy if exists blocks_read_involved on public.member_blocks;
-create policy blocks_read_involved on public.member_blocks for select to authenticated
+drop policy if exists blocks_read_involved on public.singles_member_blocks;
+create policy blocks_read_involved on public.singles_member_blocks for select to authenticated
 using (blocker_id=auth.uid() or blocked_id=auth.uid());
-drop policy if exists blocks_insert_self on public.member_blocks;
-create policy blocks_insert_self on public.member_blocks for insert to authenticated
+drop policy if exists blocks_insert_self on public.singles_member_blocks;
+create policy blocks_insert_self on public.singles_member_blocks for insert to authenticated
 with check (blocker_id=auth.uid());
-drop policy if exists blocks_delete_self on public.member_blocks;
-create policy blocks_delete_self on public.member_blocks for delete to authenticated
+drop policy if exists blocks_delete_self on public.singles_member_blocks;
+create policy blocks_delete_self on public.singles_member_blocks for delete to authenticated
 using (blocker_id=auth.uid());
 
 -- Decisions are private to the person who made them.
-drop policy if exists decisions_owner_only on public.interest_decisions;
-create policy decisions_owner_only on public.interest_decisions for select to authenticated
+drop policy if exists decisions_owner_only on public.singles_interest_decisions;
+create policy decisions_owner_only on public.singles_interest_decisions for select to authenticated
 using (from_user_id=auth.uid());
-drop policy if exists decisions_insert_self on public.interest_decisions;
-create policy decisions_insert_self on public.interest_decisions for insert to authenticated
+drop policy if exists decisions_insert_self on public.singles_interest_decisions;
+create policy decisions_insert_self on public.singles_interest_decisions for insert to authenticated
 with check (from_user_id=auth.uid());
-drop policy if exists decisions_update_self on public.interest_decisions;
-create policy decisions_update_self on public.interest_decisions for update to authenticated
+drop policy if exists decisions_update_self on public.singles_interest_decisions;
+create policy decisions_update_self on public.singles_interest_decisions for update to authenticated
 using (from_user_id=auth.uid()) with check (from_user_id=auth.uid());
 
--- Only matched participants can see their match and its messages.
-drop policy if exists matches_participant_read on public.matches;
-create policy matches_participant_read on public.matches for select to authenticated
+-- Only matched participants can see their match and its singles_messages.
+drop policy if exists matches_participant_read on public.singles_matches;
+create policy matches_participant_read on public.singles_matches for select to authenticated
 using (auth.uid()=user_a or auth.uid()=user_b);
 
-drop policy if exists messages_match_read on public.messages;
-create policy messages_match_read on public.messages for select to authenticated
-using (exists(select 1 from public.matches m where m.id=match_id and m.status='active'
+drop policy if exists messages_match_read on public.singles_messages;
+create policy messages_match_read on public.singles_messages for select to authenticated
+using (exists(select 1 from public.singles_matches m where m.id=match_id and m.status='active'
   and (m.user_a=auth.uid() or m.user_b=auth.uid())));
-drop policy if exists messages_match_insert on public.messages;
-create policy messages_match_insert on public.messages for insert to authenticated
-with check (sender_id=auth.uid() and exists(select 1 from public.matches m
+drop policy if exists messages_match_insert on public.singles_messages;
+create policy messages_match_insert on public.singles_messages for insert to authenticated
+with check (sender_id=auth.uid() and exists(select 1 from public.singles_matches m
   where m.id=match_id and m.status='active' and (m.user_a=auth.uid() or m.user_b=auth.uid())));
 
-drop policy if exists events_public_read on public.events;
-create policy events_public_read on public.events for select to authenticated using (published=true);
-drop policy if exists event_rsvps_self on public.event_rsvps;
-create policy event_rsvps_self on public.event_rsvps for all to authenticated
-using (user_id=auth.uid()) with check (user_id=auth.uid() and exists(select 1 from public.events e where e.id=event_id and e.published=true));
+drop policy if exists events_public_read on public.singles_events;
+create policy events_public_read on public.singles_events for select to authenticated using (published=true);
+drop policy if exists event_rsvps_self on public.singles_event_rsvps;
+create policy event_rsvps_self on public.singles_event_rsvps for all to authenticated
+using (user_id=auth.uid()) with check (user_id=auth.uid() and exists(select 1 from public.singles_events e where e.id=event_id and e.published=true));
 
-drop policy if exists reports_insert_self on public.safety_reports;
-create policy reports_insert_self on public.safety_reports for insert to authenticated
+drop policy if exists reports_insert_self on public.singles_safety_reports;
+create policy reports_insert_self on public.singles_safety_reports for insert to authenticated
 with check (reporter_id=auth.uid());
-drop policy if exists reports_read_self on public.safety_reports;
-create policy reports_read_self on public.safety_reports for select to authenticated
+drop policy if exists reports_read_self on public.singles_safety_reports;
+create policy reports_read_self on public.singles_safety_reports for select to authenticated
 using (reporter_id=auth.uid());
 
-drop policy if exists subscription_read_self on public.member_subscriptions;
-create policy subscription_read_self on public.member_subscriptions for select to authenticated
+drop policy if exists subscription_read_self on public.singles_member_subscriptions;
+create policy subscription_read_self on public.singles_member_subscriptions for select to authenticated
 using (user_id=auth.uid());
 -- No client insert/update policy for subscriptions: payment webhooks/admin service role only.
 
--- No direct client mutation policies for matches; only record_interest() creates them.
+-- No direct client mutation policies for singles_matches; only singles_record_interest() creates them.
 
 
 -- Keep date of birth private even though active profiles are discoverable.
-revoke select (date_of_birth) on public.member_profiles from anon, authenticated;
+revoke select (date_of_birth) on public.singles_member_profiles from anon, authenticated;
 
 -- Private photo storage. Object paths must begin with the authenticated user's UUID.
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('member-photos','member-photos',false,8388608,array['image/jpeg','image/png','image/webp'])
+values ('singles-member-photos','singles-member-photos',false,8388608,array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update set public=false, file_size_limit=8388608,
   allowed_mime_types=array['image/jpeg','image/png','image/webp'];
 
-drop policy if exists member_photos_read on storage.objects;
-create policy member_photos_read on storage.objects for select to authenticated
+drop policy if exists singles_member_photos_read on storage.objects;
+create policy singles_member_photos_read on storage.objects for select to authenticated
 using (
-  bucket_id='member-photos'
+  bucket_id='singles-member-photos'
   and (
     (storage.foldername(name))[1]=auth.uid()::text
     or exists (
-      select 1 from public.member_profiles p
+      select 1 from public.singles_member_profiles p
       where p.user_id::text=(storage.foldername(name))[1] and p.visibility='active'
     )
   )
 );
-drop policy if exists member_photos_insert on storage.objects;
-create policy member_photos_insert on storage.objects for insert to authenticated
-with check (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
-drop policy if exists member_photos_update on storage.objects;
-create policy member_photos_update on storage.objects for update to authenticated
-using (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid()::text)
-with check (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
-drop policy if exists member_photos_delete on storage.objects;
-create policy member_photos_delete on storage.objects for delete to authenticated
-using (bucket_id='member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists singles_member_photos_insert on storage.objects;
+create policy singles_member_photos_insert on storage.objects for insert to authenticated
+with check (bucket_id='singles-member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists singles_member_photos_update on storage.objects;
+create policy singles_member_photos_update on storage.objects for update to authenticated
+using (bucket_id='singles-member-photos' and (storage.foldername(name))[1]=auth.uid()::text)
+with check (bucket_id='singles-member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists singles_member_photos_delete on storage.objects;
+create policy singles_member_photos_delete on storage.objects for delete to authenticated
+using (bucket_id='singles-member-photos' and (storage.foldername(name))[1]=auth.uid()::text);
 
 
 -- Compute a score only from actual answers submitted by both authenticated members.
 -- The function returns no percentage until at least 8 question answers overlap.
-create or replace function public.calculate_compatibility(target_user_id uuid)
+create or replace function public.singles_calculate_compatibility(target_user_id uuid)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
@@ -335,15 +358,15 @@ declare
 begin
   if actor is null then raise exception 'Authentication required'; end if;
   if target_user_id is null or target_user_id=actor then raise exception 'Invalid member'; end if;
-  if exists(select 1 from public.member_blocks b where
+  if exists(select 1 from public.singles_member_blocks b where
     (b.blocker_id=actor and b.blocked_id=target_user_id) or
     (b.blocker_id=target_user_id and b.blocked_id=actor)) then
     raise exception 'Member unavailable';
   end if;
 
-  select category_answers->'answers' into mine from public.member_profiles
+  select category_answers->'answers' into mine from public.singles_member_profiles
     where user_id=actor and visibility='active';
-  select category_answers->'answers' into theirs from public.member_profiles
+  select category_answers->'answers' into theirs from public.singles_member_profiles
     where user_id=target_user_id and visibility='active';
   if mine is null or theirs is null then
     return jsonb_build_object('ready',false,'score',null,'answered_together',0);
@@ -366,45 +389,44 @@ begin
 end;
 $$;
 
-revoke all on function public.calculate_compatibility(uuid) from public;
-grant execute on function public.calculate_compatibility(uuid) to authenticated;
+revoke all on function public.singles_calculate_compatibility(uuid) from public;
+grant execute on function public.singles_calculate_compatibility(uuid) to authenticated;
 
 
--- Every verified account begins on the Free tier; paid plans are changed only by trusted billing.
-create or replace function public.create_free_subscription_for_new_user()
+-- Create a free subscription only when a singles member profile is created.
+create or replace function public.singles_create_free_subscription_for_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 begin
-  insert into public.member_subscriptions(user_id,plan,status)
-  values(new.id,'free','active')
+  insert into public.singles_member_subscriptions(user_id,plan,status)
+  values(new.user_id,'free','active')
   on conflict(user_id) do nothing;
   return new;
 end;
 $$;
 
-drop trigger if exists on_auth_user_created_423_subscription on auth.users;
-create trigger on_auth_user_created_423_subscription
-after insert on auth.users
-for each row execute function public.create_free_subscription_for_new_user();
-
+drop trigger if exists on_singles_profile_created_subscription on public.singles_member_profiles;
+create trigger on_singles_profile_created_subscription
+after insert on public.singles_member_profiles
+for each row execute function public.singles_create_free_subscription_for_new_user();
 
 -- The complimentary Matchmaker Connect is a one-time credit per matched pair.
 -- Call only after mutual YES; it can be consumed once and is never reset by a later rematch.
-create or replace function public.consume_match_connect_credit(target_match_id uuid)
+create or replace function public.singles_consume_match_connect_credit(target_match_id uuid)
 returns boolean
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = pg_catalog, public, auth
 as $$
 declare
   actor uuid := auth.uid();
   changed integer;
 begin
   if actor is null then raise exception 'Authentication required'; end if;
-  update public.matches
+  update public.singles_matches
     set connect_credit_granted=false
     where id=target_match_id
       and status='active'
@@ -415,5 +437,13 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_match_connect_credit(uuid) from public;
-grant execute on function public.consume_match_connect_credit(uuid) to authenticated;
+revoke all on function public.singles_consume_match_connect_credit(uuid) from public;
+grant execute on function public.singles_consume_match_connect_credit(uuid) to authenticated;
+revoke all on function public.singles_record_interest(uuid,text) from public, anon;
+revoke all on function public.singles_calculate_compatibility(uuid) from public, anon;
+revoke all on function public.singles_consume_match_connect_credit(uuid) from public, anon;
+revoke all on function public.singles_create_free_subscription_for_new_user() from public, anon, authenticated;
+grant execute on function public.singles_record_interest(uuid,text) to authenticated;
+grant execute on function public.singles_calculate_compatibility(uuid) to authenticated;
+grant execute on function public.singles_consume_match_connect_credit(uuid) to authenticated;
+revoke all on function public.singles_set_updated_at() from public, anon, authenticated;
