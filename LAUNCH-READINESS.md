@@ -37,9 +37,10 @@ The following Singles objects have been applied and verified in the shared proje
 - Server-side mutual-interest and member-block workflows.
 - Private `singles-member-photos` and `singles-member-videos` buckets.
 - Authenticated preference-based discovery RPC with age, gender, orientation, relationship-goal, relationship-structure, and block filtering.
+- Video Storage read policy that permits an active member's introduction only when neither member has blocked the other; migration `0006_video_access_respects_blocks.sql` is recorded in Supabase migration history.
 - Authenticated `claudia-chat` Edge Function deployment (version 1).
 
-Repository migrations are canonical source files. The Supabase migration-history list does not currently contain the Singles migration filenames because the changes were applied directly through SQL; do not claim migration history has been reconciled.
+Repository migrations are canonical source files. Earlier Singles schema changes were applied directly through SQL and their filenames are not all reconciled in Supabase migration history. The new block-aware video-access migration is tracked as `20261202171901_singles_video_access_respects_blocks`.
 
 ## Not yet launch-ready
 
