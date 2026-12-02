@@ -24,13 +24,13 @@ The dating schema, chat history table, and member-blocking function are applied 
 - Member reporting and authenticated blocking; block closes the match and prevents new interest decisions.
 - Claudia Green's floating coach panel calls the authenticated `claudia-chat` Edge Function and stores private per-member history.
 
-## Claudia chat and provider setup
+## Claudia app-wide AI and provider setup
 
 - The `claudia-chat` Edge Function is deployed and active (version 1).
-- It uses `ANTHROPIC_API_KEY` server-side; the key is never exposed to the browser.
+- It uses `ANTHROPIC_API_KEY` server-side; the key is never exposed to the browser. A shared `window.askClaudia(message, { surface })` client API routes all app surfaces through this same authenticated service and conversation history.
 - Confirm the existing shared project's encrypted Edge Function secret `ANTHROPIC_API_KEY` is configured. Secret presence has not been independently verified.
 - Optional: `CLAUDIA_AI_MODEL` (defaults to `claude-sonnet-5-5`) and `CLAUDIA_AI_BASE_URL`.
-- Authenticated calls return a configuration error rather than fabricated replies if the provider secret is missing.
+- Supported app surfaces are `coach`, `discovery`, `profile`, `messaging`, `dates`, `events`, and `app_help`. Surface-specific guidance is selected server-side from an allowlist; the browser cannot supply or override system prompts. Authenticated calls return a configuration error rather than fabricated replies if the provider secret is missing.
 - Test two independent accounts for chat-history isolation, RLS, English/Spanish, sign-out, and account deletion.
 
 ## Separation and autonomy
