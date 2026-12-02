@@ -588,7 +588,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    finally{accept.disabled=false;reject.disabled=false;}
   };
  }
- function start(){boot().then(()=>{const api=getApi();if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange((_event)=>{list=[];index=0;boot();});});}
+ function start(){boot().then(()=>{const api=getApi();if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange(()=>{boot();});});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
