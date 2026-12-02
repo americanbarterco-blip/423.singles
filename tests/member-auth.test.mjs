@@ -112,3 +112,18 @@ test("live introductions use the authenticated server-side preference discovery 
   assert.match(discoverySql, /revoke all on function public\.singles_discover_members\(integer\) from public, anon/i);
   assert.match(discoverySql, /grant execute on function public\.singles_discover_members\(integer\) to authenticated/i);
 });
+
+
+test("Claudia is exposed as one authenticated app-wide AI service with scoped surfaces", () => {
+  assert.match(html, /window\.askClaudia=async function/);
+  for (const surface of ["coach", "discovery", "profile", "messaging", "dates", "events", "app_help"]) {
+    assert.ok(html.includes("'" + surface + "'"));
+  }
+  assert.match(html, /window\.askClaudia\(message,\{surface:'coach'\}\)/);
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
+  assert.match(edge, /allowedSurfaces/);
+  assert.match(edge, /surfaceGuidance/);
+  assert.match(edge, /Current app surface:/);
+  assert.match(edge, /return json\(\{ reply: answer, language, surface, saved: true \}\)/);
+  assert.match(edge, /Never send messages, contact members, make bookings, spend money/);
+});
