@@ -42,7 +42,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
     // Basic per-member throttle: 20 stored turns (10 exchanges) per rolling minute.
     const since = new Date(Date.now() - 60_000).toISOString();
     const { count: recentCount, error: rateError } = await ctx.supabase
-      .from("claudia_chat_messages")
+      .from("singles_claudia_chat_messages")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .gte("created_at", since);
@@ -51,7 +51,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
 
     // RLS scopes this history to the authenticated member only.
     const { data: history, error: historyError } = await ctx.supabase
-      .from("claudia_chat_messages")
+      .from("singles_claudia_chat_messages")
       .select("role,content")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
@@ -93,7 +93,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => 
       { user_id: userId, role: "user", content: message, language },
       { user_id: userId, role: "assistant", content: answer, language },
     ];
-    const { error: saveError } = await ctx.supabaseAdmin.from("claudia_chat_messages").insert(rows);
+    const { error: saveError } = await ctx.supabaseAdmin.from("singles_claudia_chat_messages").insert(rows);
     if (saveError) {
       console.error("Claudia conversation save failed", saveError);
       return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
