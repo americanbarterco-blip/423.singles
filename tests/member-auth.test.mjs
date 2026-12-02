@@ -16,7 +16,7 @@ test("authentication supports bilingual sign-up, sign-in, password reset, and si
   assert.match(html, /auth\.signInWithPassword/);
   assert.match(html, /auth\.resetPasswordForEmail/);
   assert.match(html, /auth\.signOut/);
-  assert.match(html, /create account/);
+  assert.match(html, /create account/i);
   assert.match(html, /Crear cuenta/);
   assert.match(html, /Iniciar sesión/);
 });
