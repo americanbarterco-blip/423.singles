@@ -18,17 +18,19 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
-          const html = readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No script blocks found');
-          scripts.forEach((match, index) => {
-            try { new Function(match[1]); }
-            catch (error) {
-              console.error('Inline script ' + index + ' failed:', error);
-              process.exitCode = 1;
-            }
-          });
-          if (!process.exitCode) console.log('Validated ' + scripts.length + ' inline script blocks.');
+          for (const file of ['index.html', 'marketing-dashboard.html']) {
+            const html = readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            if (!scripts.length) throw new Error('No script blocks found in ' + file);
+            scripts.forEach((match, index) => {
+              try { new Function(match[1]); }
+              catch (error) {
+                console.error(file + ' inline script ' + index + ' failed:', error);
+                process.exitCode = 1;
+              }
+            });
+            if (!process.exitCode) console.log('Validated ' + scripts.length + ' inline script blocks in ' + file + '.');
+          }
           NODE
 
       - name: Run contract tests
