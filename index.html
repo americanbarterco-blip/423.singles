@@ -529,7 +529,6 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   try{
    const data=await window.askClaudia(message,{surface:'coach'});
    pending.remove();
-   if(error)throw error;
    if(!data||!data.reply)throw new Error('Empty Claudia response');
    bubble(data.reply);
    updateStatus();
