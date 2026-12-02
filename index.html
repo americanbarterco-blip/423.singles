@@ -818,6 +818,9 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const labels={singlesEmail:'email',singlesPassword:'password',singlesDisplayName:'name',singlesDob:'dob',singlesCity:'city',singlesGender:'gender',singlesOrientation:'orientation',singlesGoal:'goal',singlesStructure:'structure',singlesHeadline:'headline',singlesBio:'bio'};
   Object.entries(labels).forEach(([id,key])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=t(key);});
   const visible=$('singlesVisible')?.parentElement?.querySelector('span');if(visible)visible.textContent=t('visible');
+  const optionTranslations={singlesGender:{Choose:'Selecciona',Woman:'Mujer',Man:'Hombre','Non-binary':'No binario',Couple:'Pareja','Another identity':'Otra identidad','Prefer not to say':'Prefiero no decirlo'},singlesOrientation:{Choose:'Selecciona',Straight:'Heterosexual',Gay:'Gay',Lesbian:'Lesbiana',Bisexual:'Bisexual',Pansexual:'Pansexual',Queer:'Queer',Asexual:'Asexual',Questioning:'Explorando','Prefer to self-describe':'Prefiero describirlo','Prefer not to say':'Prefiero no decirlo'},singlesGoal:{Choose:'Selecciona','Long-term relationship':'Relación a largo plazo','Meaningful dating':'Citas con intención','Friendship first':'Primero amistad','Open to exploring':'Abierto/a a explorar'},singlesStructure:{Choose:'Selecciona',Monogamous:'Monógama','Ethically non-monogamous':'No monógama ética','Open to discussing':'Abierto/a a conversar','Couple seeking connection':'Pareja en busca de conexión'}};
+  Object.entries(optionTranslations).forEach(([id,map])=>{const select=$(id);if(!select)return;[...select.options].forEach(option=>{if(!option.dataset.en){option.dataset.en=option.value;option.dataset.es=map[option.value]||option.textContent;}option.value=option.dataset.en;option.textContent=lang()==='es'?option.dataset.es:option.dataset.en;});});
+
   $('singlesModeSignup').textContent=t('create');$('singlesModeLogin').textContent=t('signin');$('singlesModeProfile').textContent=t('complete');$('singlesForgot').textContent=t('reset');$('singlesSignOut').textContent=t('signout');
  }
  function setMode(next){
@@ -863,7 +866,8 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   }else{
    const p=metadataProfile();
    if(p){
-    Object.entries({singlesDisplayName:p.display_name,singlesDob:p.date_of_birth,singlesCity:p.city,singlesGender:p.gender_identity,singlesOrientation:p.orientation,singlesGoal:p.relationship_goal,singlesStructure:p.relationship_structure,singlesHeadline:p.headline,singlesBio:p.bio}).forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v;});
+    if(p.visibility)$('singlesVisible').checked=p.visibility==='active';
+   Object.entries({singlesDisplayName:p.display_name,singlesDob:p.date_of_birth,singlesCity:p.city,singlesGender:p.gender_identity,singlesOrientation:p.orientation,singlesGoal:p.relationship_goal,singlesStructure:p.relationship_structure,singlesHeadline:p.headline,singlesBio:p.bio}).forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v;});
    }
    setMode('profile');showMessage(t('profileNeeded'));$('singlesSignOut').hidden=false;
   }
