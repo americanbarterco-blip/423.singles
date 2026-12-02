@@ -738,4 +738,199 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 
+
+<!-- 423.singles member authentication and profile foundation -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<style id="423-member-auth-styles">
+#singlesAuthOpen{margin-left:8px;border:1px solid #C21868;background:#C2186828;color:#fff8fc;border-radius:12px;padding:9px 13px;font-weight:700}
+#singlesAuthModal{position:fixed;inset:0;z-index:1000;background:#08050dcc;display:none;place-items:center;padding:16px;overflow:auto}
+#singlesAuthModal.open{display:grid}
+#singlesAuthModal .auth-card{width:min(620px,100%);max-height:92vh;overflow:auto;background:#21102F;border:1px solid #C21868;border-radius:22px;padding:22px;box-shadow:0 24px 80px #000b}
+#singlesAuthModal h2{margin:0 0 6px;font:700 25px "DM Sans",sans-serif}
+#singlesAuthModal p{color:#c5b4ca;font-size:13px;line-height:1.5}
+#singlesAuthModal .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#singlesAuthModal label{display:block;font-size:12px;color:#e9f7f4;margin:8px 0 6px}
+#singlesAuthModal input,#singlesAuthModal select,#singlesAuthModal textarea{width:100%;background:#100b18;color:#fff8fc;border:1px solid #68405f;border-radius:10px;padding:11px}
+#singlesAuthModal textarea{min-height:76px;resize:vertical}
+#singlesAuthModal .wide{grid-column:1/-1}
+#singlesAuthModal .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#singlesAuthModal .auth-status{min-height:22px;color:#a8e8d7;font-size:13px;margin-top:12px}
+#singlesAuthModal .auth-secondary{background:transparent;border:1px solid #68405f;color:#fff8fc}
+#singlesAuthModal .auth-close{float:right;background:transparent;border:0;color:#fff;font-size:24px}
+#singlesAuthStatus{font-size:11px;color:#c5b4ca;margin-left:6px}
+@media(max-width:600px){#singlesAuthModal .auth-grid{grid-template-columns:1fr}#singlesAuthModal .wide{grid-column:auto}}
+</style>
+<div id="singlesAuthModal" role="dialog" aria-modal="true" aria-labelledby="singlesAuthTitle">
+ <section class="auth-card">
+  <button type="button" class="auth-close" id="singlesAuthClose" aria-label="Close">×</button>
+  <div class="eyebrow">423.SINGLES · MEMBER ACCESS</div>
+  <h2 id="singlesAuthTitle">Welcome to your private circle</h2>
+  <p id="singlesAuthIntro">Create your account or sign in. Your dating profile and activity stay in 423.singles data tables.</p>
+  <div class="auth-actions" style="margin:10px 0">
+   <button class="btn primary" type="button" id="singlesModeSignup">Create account</button>
+   <button class="btn auth-secondary" type="button" id="singlesModeLogin">Sign in</button>
+   <button class="btn auth-secondary" type="button" id="singlesModeProfile" hidden>Complete profile</button>
+  </div>
+  <form id="singlesAuthForm">
+   <div class="auth-grid">
+    <div class="field wide"><label for="singlesEmail">Email</label><input id="singlesEmail" type="email" autocomplete="email" required maxlength="254"></div>
+    <div class="field wide"><label for="singlesPassword">Password</label><input id="singlesPassword" type="password" autocomplete="current-password" minlength="8" required></div>
+    <div class="field" data-signup-field><label for="singlesDisplayName">Display name</label><input id="singlesDisplayName" maxlength="40" autocomplete="nickname"></div>
+    <div class="field" data-signup-field><label for="singlesDob">Date of birth (18+)</label><input id="singlesDob" type="date" autocomplete="bday"></div>
+    <div class="field" data-signup-field><label for="singlesCity">City</label><input id="singlesCity" maxlength="80" placeholder="City / area"></div>
+    <div class="field" data-signup-field><label for="singlesGender">Gender identity</label><select id="singlesGender"><option value="">Choose</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Couple</option><option>Another identity</option><option>Prefer not to say</option></select></div>
+    <div class="field" data-signup-field><label for="singlesOrientation">Orientation</label><select id="singlesOrientation"><option value="">Choose</option><option>Straight</option><option>Gay</option><option>Lesbian</option><option>Bisexual</option><option>Pansexual</option><option>Queer</option><option>Asexual</option><option>Questioning</option><option>Prefer to self-describe</option><option>Prefer not to say</option></select></div>
+    <div class="field" data-signup-field><label for="singlesGoal">Relationship goal</label><select id="singlesGoal"><option value="">Choose</option><option>Long-term relationship</option><option>Meaningful dating</option><option>Friendship first</option><option>Open to exploring</option></select></div>
+    <div class="field" data-signup-field><label for="singlesStructure">Relationship structure</label><select id="singlesStructure"><option value="">Choose</option><option>Monogamous</option><option>Ethically non-monogamous</option><option>Open to discussing</option><option>Couple seeking connection</option></select></div>
+    <div class="field wide" data-signup-field><label for="singlesHeadline">A short headline (optional)</label><input id="singlesHeadline" maxlength="100"></div>
+    <div class="field wide" data-signup-field><label for="singlesBio">About you (optional)</label><textarea id="singlesBio" maxlength="1000"></textarea></div><div class="field wide" data-signup-field><label style="display:flex;gap:9px;align-items:flex-start"><input id="singlesVisible" type="checkbox" style="width:auto;margin-top:2px"> <span>Show my profile to eligible 423.singles members</span></label></div>
+   </div>
+   <div class="auth-actions">
+    <button class="btn primary" id="singlesAuthSubmit" type="submit">Create account</button>
+    <button class="btn auth-secondary" id="singlesForgot" type="button">Reset password</button>
+    <button class="btn auth-secondary" id="singlesSignOut" type="button" hidden>Sign out</button>
+   </div>
+   <div class="auth-status" id="singlesAuthMessage" role="status" aria-live="polite"></div>
+  </form>
+  <p style="font-size:11px">Account identity is provided by the shared Supabase Auth service used by 423.rent and 423.news. 423.singles dating profiles, matches, messages, and Claudia history are stored separately. Do not create a second account if you already use that shared sign-in.</p>
+ </section>
+</div>
+<script id="423-singles-auth-client">
+(function(){
+ 'use strict';
+ const SUPABASE_URL='https://kdiwehqtezlhecxsoysj.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_EebBmZ2A0sCK_P8gFdVrKQ_DTw0YvU0';
+ const words={
+  en:{access:'Member access',welcome:'Welcome to your private circle',intro:'Create your account or sign in. Your dating profile and activity stay in 423.singles data tables.',create:'Create account',signin:'Sign in',complete:'Complete profile',email:'Email',password:'Password',name:'Display name',dob:'Date of birth (18+)',city:'City',gender:'Gender identity',orientation:'Orientation',goal:'Relationship goal',structure:'Relationship structure',headline:'A short headline (optional)',bio:'About you (optional)',visible:'Show my profile to eligible 423.singles members',submitCreate:'Create account',submitLogin:'Sign in',reset:'Reset password',signout:'Sign out',signed:'Signed in',profileSaved:'Your 423.singles profile is saved.',profileNeeded:'You are signed in. Complete your dating profile to continue.',checkEmail:'Check your email to confirm your account, then sign in here.',resetSent:'Password reset email sent if the address exists.',loggedOut:'You are signed out.',missing:'Please complete your name and date of birth. Members must be 18 or older.',failed:'Could not complete that request. Please check your details and try again.',noClient:'The secure sign-in service did not load. Refresh and try again.',shared:'This sign-in is shared with 423.rent and 423.news; dating data remains separate.',active:'Profile active',paused:'Profile saved privately. You can activate it after reviewing your details.'},
+  es:{access:'Acceso de miembros',welcome:'Te damos la bienvenida a tu círculo privado',intro:'Crea tu cuenta o inicia sesión. Tu perfil y actividad de citas permanecen en las tablas de 423.singles.',create:'Crear cuenta',signin:'Iniciar sesión',complete:'Completar perfil',email:'Correo electrónico',password:'Contraseña',name:'Nombre para mostrar',dob:'Fecha de nacimiento (18+)',city:'Ciudad',gender:'Identidad de género',orientation:'Orientación',goal:'Objetivo de relación',structure:'Estructura de relación',headline:'Un breve titular (opcional)',bio:'Acerca de ti (opcional)',visible:'Mostrar mi perfil a miembros elegibles de 423.singles',submitCreate:'Crear cuenta',submitLogin:'Iniciar sesión',reset:'Restablecer contraseña',signout:'Cerrar sesión',signed:'Sesión iniciada',profileSaved:'Tu perfil de 423.singles está guardado.',profileNeeded:'Ya iniciaste sesión. Completa tu perfil para continuar.',checkEmail:'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.',resetSent:'Si la dirección existe, recibirás un correo para restablecer la contraseña.',loggedOut:'Has cerrado sesión.',missing:'Completa tu nombre y fecha de nacimiento. Debes tener al menos 18 años.',failed:'No se pudo completar la solicitud. Revisa tus datos e inténtalo de nuevo.',noClient:'No se cargó el servicio seguro de inicio de sesión. Actualiza la página e inténtalo de nuevo.',shared:'Este acceso se comparte con 423.rent y 423.news; los datos de citas permanecen separados.',active:'Perfil activo',paused:'Perfil guardado de forma privada. Puedes activarlo después de revisar tus datos.'}
+ };
+ let mode='signup', client=null, session=null;
+ const $=id=>document.getElementById(id);
+ const lang=()=>document.documentElement.lang==='es'?'es':'en';
+ const t=k=>words[lang()][k]||words.en[k]||k;
+ const modal=$('singlesAuthModal'), form=$('singlesAuthForm'), message=$('singlesAuthMessage');
+ function showMessage(v){message.textContent=v||''}
+ function profileData(){
+  return {display_name:$('singlesDisplayName').value.trim(),date_of_birth:$('singlesDob').value,city:$('singlesCity').value.trim()||null,area_code:'423',gender_identity:$('singlesGender').value||null,orientation:$('singlesOrientation').value||null,relationship_goal:$('singlesGoal').value||null,relationship_structure:$('singlesStructure').value||null,headline:$('singlesHeadline').value.trim()||null,bio:$('singlesBio').value.trim()||null,languages:[lang()],visibility:$('singlesVisible').checked?'active':'paused'};
+ }
+ function metadataProfile(){return session&&session.user&&session.user.user_metadata&&session.user.user_metadata.singles_profile||null}
+ function applyAuthLanguage(){
+  const labels={singlesEmail:'email',singlesPassword:'password',singlesDisplayName:'name',singlesDob:'dob',singlesCity:'city',singlesGender:'gender',singlesOrientation:'orientation',singlesGoal:'goal',singlesStructure:'structure',singlesHeadline:'headline',singlesBio:'bio'};
+  Object.entries(labels).forEach(([id,key])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=t(key);});
+  const visible=$('singlesVisible')?.parentElement?.querySelector('span');if(visible)visible.textContent=t('visible');
+  const optionTranslations={singlesGender:{Choose:'Selecciona',Woman:'Mujer',Man:'Hombre','Non-binary':'No binario',Couple:'Pareja','Another identity':'Otra identidad','Prefer not to say':'Prefiero no decirlo'},singlesOrientation:{Choose:'Selecciona',Straight:'Heterosexual',Gay:'Gay',Lesbian:'Lesbiana',Bisexual:'Bisexual',Pansexual:'Pansexual',Queer:'Queer',Asexual:'Asexual',Questioning:'Explorando','Prefer to self-describe':'Prefiero describirlo','Prefer not to say':'Prefiero no decirlo'},singlesGoal:{Choose:'Selecciona','Long-term relationship':'Relación a largo plazo','Meaningful dating':'Citas con intención','Friendship first':'Primero amistad','Open to exploring':'Abierto/a a explorar'},singlesStructure:{Choose:'Selecciona',Monogamous:'Monógama','Ethically non-monogamous':'No monógama ética','Open to discussing':'Abierto/a a conversar','Couple seeking connection':'Pareja en busca de conexión'}};
+  Object.entries(optionTranslations).forEach(([id,map])=>{const select=$(id);if(!select)return;[...select.options].forEach(option=>{if(!option.dataset.en){option.dataset.en=option.value;option.dataset.es=map[option.value]||option.textContent;}option.value=option.dataset.en;option.textContent=lang()==='es'?option.dataset.es:option.dataset.en;});});
+
+  $('singlesModeSignup').textContent=t('create');$('singlesModeLogin').textContent=t('signin');$('singlesModeProfile').textContent=t('complete');$('singlesForgot').textContent=t('reset');$('singlesSignOut').textContent=t('signout');
+ }
+ function setMode(next){
+  mode=next;
+  const signup=next==='signup'||next==='profile';
+  document.querySelectorAll('[data-signup-field]').forEach(el=>el.hidden=!signup);
+  $('singlesModeSignup').hidden=next==='profile'||next==='account';
+  $('singlesModeLogin').hidden=next==='profile'||next==='account';
+  $('singlesModeProfile').hidden=next!=='profile';
+  $('singlesEmail').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesPassword').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesAuthSubmit').hidden=next==='account';
+  $('singlesAuthSubmit').textContent=t(next==='login'?'submitLogin':'submitCreate');
+  $('singlesAuthTitle').textContent=t(next==='login'?'signin':next==='profile'?'complete':'welcome');
+  $('singlesAuthIntro').textContent=t('intro');
+  $('singlesForgot').hidden=next!=='login';
+  $('singlesSignOut').hidden=!session;
+  $('singlesEmail').required=next!=='profile'&&next!=='account';
+  $('singlesPassword').required=next!=='profile'&&next!=='account';
+  showMessage('');applyAuthLanguage();
+ }
+ function open(){modal.classList.add('open');document.body.style.overflow='hidden';}
+ function close(){modal.classList.remove('open');document.body.style.overflow='';}
+ function age18(dob){if(!dob)return false;const d=new Date(dob+'T00:00:00');const now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d<=cut;}
+ async function saveProfile(data){
+  if(!session)throw new Error('Authentication required');
+  const row={user_id:session.user.id,...data,updated_at:new Date().toISOString()};
+  const {data:existing,error:readError}=await client.from('singles_member_profiles').select('user_id,display_name,city,area_code,gender_identity,orientation,relationship_goal,relationship_structure,headline,bio,languages,interests,category_answers,photo_path,visibility,created_at,updated_at').eq('user_id',session.user.id).maybeSingle();
+  if(readError)throw readError;
+  if(existing){
+   const {error}=await client.from('singles_member_profiles').update(row).eq('user_id',session.user.id);
+   if(error)throw error;
+  }else{
+   const {error}=await client.from('singles_member_profiles').insert(row);
+   if(error)throw error;
+  }
+  try{await client.from('singles_member_preferences').upsert({user_id:session.user.id},{onConflict:'user_id'});}catch(_){}
+  return true;
+ }
+ async function ensureProfile(){
+  if(!session)return;
+  const {data,error}=await client.from('singles_member_profiles').select('user_id,display_name,city,area_code,gender_identity,orientation,relationship_goal,relationship_structure,headline,bio,languages,interests,category_answers,photo_path,visibility,created_at,updated_at').eq('user_id',session.user.id).maybeSingle();
+  if(error){showMessage(error.message);return;}
+  if(data){
+   setMode('account');
+   showMessage(t(data.visibility==='active'?'active':'paused')+' · '+t('signed')+': '+session.user.email);
+   $('singlesAuthSubmit').hidden=true;$('singlesSignOut').hidden=false;
+  }else{
+   const p=metadataProfile();
+   if(p){
+    if(p.visibility)$('singlesVisible').checked=p.visibility==='active';
+   Object.entries({singlesDisplayName:p.display_name,singlesDob:p.date_of_birth,singlesCity:p.city,singlesGender:p.gender_identity,singlesOrientation:p.orientation,singlesGoal:p.relationship_goal,singlesStructure:p.relationship_structure,singlesHeadline:p.headline,singlesBio:p.bio}).forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v;});
+   }
+   setMode('profile');showMessage(t('profileNeeded'));$('singlesSignOut').hidden=false;
+  }
+  $('singlesAuthOpen').textContent=session.user.email||'Account';
+  $('singlesAuthOpen').setAttribute('aria-label',t('signed')+' '+(session.user.email||''));
+ }
+ function authReady(){
+  if(!window.supabase||!window.supabase.createClient)return false;
+  if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.supabaseClient=client;window.singlesSupabase=client;
+  return true;
+ }
+ addButton();
+ $('singlesAuthOpen').addEventListener('click',()=>{if(!authReady()){open();showMessage(t('noClient'));return;}open();if(session)ensureProfile();else setMode('signup');});
+ $('singlesAuthClose').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ $('singlesModeSignup').addEventListener('click',()=>setMode('signup'));
+ $('singlesModeLogin').addEventListener('click',()=>setMode('login'));
+ $('singlesModeProfile').addEventListener('click',()=>setMode('profile'));
+ $('singlesForgot').addEventListener('click',async()=>{if(!authReady())return showMessage(t('noClient'));const email=$('singlesEmail').value.trim();if(!email)return showMessage(t('email'));const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});showMessage(error?error.message:t('resetSent'));});
+ $('singlesSignOut').addEventListener('click',async()=>{if(!authReady())return;const {error}=await client.auth.signOut();if(error)return showMessage(error.message);session=null;$('singlesAuthOpen').textContent=t('signin');$('singlesAuthSubmit').hidden=false;setMode('login');showMessage(t('loggedOut'));});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!authReady())return showMessage(t('noClient'));
+  const email=$('singlesEmail').value.trim(),password=$('singlesPassword').value;
+  const submit=$('singlesAuthSubmit');submit.disabled=true;
+  try{
+   if(mode==='signup'){
+    const p=profileData();if(!p.display_name||!age18(p.date_of_birth))return showMessage(t('missing'));
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{singles_profile:p},emailRedirectTo:location.origin}});
+    if(error)throw error;
+    session=data.session;
+    if(session){await saveProfile(p);showMessage(t('profileSaved'));await ensureProfile();}
+    else showMessage(t('checkEmail'));
+   }else if(mode==='login'){
+    const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+    session=data.session;await ensureProfile();
+   }else{
+    const p=profileData();if(!p.display_name||!age18(p.date_of_birth))return showMessage(t('missing'));
+    await saveProfile(p);showMessage(t('profileSaved'));await ensureProfile();
+   }
+  }catch(err){showMessage(err&&err.message?err.message:t('failed'));}
+  finally{submit.disabled=false;}
+ });
+ window.setLang= (function(original){return function(l){if(typeof original==='function')original(l);applyAuthLanguage();const b=$('singlesAuthOpen');if(b&&!session)b.textContent=words[l==='es'?'es':'en'].signin;};})(window.setLang);
+ if(authReady()){
+  client.auth.getSession().then(({data})=>{session=data.session;if(session){$('singlesAuthOpen').textContent=session.user.email||t('signed');}});
+  client.auth.onAuthStateChange((_event,next)=>{session=next;if(!session){$('singlesAuthOpen').textContent=t('signin');$('singlesAuthSubmit').hidden=false;}else{$('singlesAuthOpen').textContent=session.user.email||t('signed');}});
+ }
+ function addButton(){
+  if($('singlesAuthOpen'))return;
+  const nav=document.querySelector('.nav');
+  if(!nav)return;
+  const button=document.createElement('button');button.id='singlesAuthOpen';button.type='button';button.textContent=t('signin');button.addEventListener('click',()=>{open();if(session)ensureProfile();else setMode('signup');});
+  const langControl=nav.querySelector('.lang');if(langControl)langControl.before(button);else nav.append(button);
+  const status=document.createElement('span');status.id='singlesAuthStatus';status.textContent='';button.after(status);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButton,{once:true});else addButton();
+})();
+</script>
+
 </body></html>
