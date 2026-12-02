@@ -153,5 +153,5 @@ test("423 Language and Signals dictionary is bilingual, searchable, categorized,
   assert.match(html, /'language'\]\)/);
   assert.match(edge, /"language"/);
   assert.match(edge, /language: "Explain slang, acronyms, tone and possible meanings in context/);
-  assert.match(html, /No phrase tells us what another person feels/);
+  assert.match(html, /no phrase tells us what another person feels/i);
 });
