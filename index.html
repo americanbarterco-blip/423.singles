@@ -297,7 +297,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
    <div class="field"><label data-i18n="city">City / area</label><input id="city" placeholder="e.g. Atlanta"></div>
    <div class="field"><label data-i18n="goal">Relationship goal</label><select id="goal"><option value="Long-term relationship">Long-term relationship</option><option>Meaningful dating</option><option>Friendship first</option><option>Open to exploring</option></select></div>
    <div class="field full"><label data-i18n="chooseInterests">Choose your interests</label><div class="optionchips" id="interestChips"></div></div>
-   <div class="field full"><label data-i18n="about">A little about you</label><textarea id="about" rows="3" placeholder="What would you love someone to know?"></textarea></div>
+   <div class="field full"><label data-i18n="about">A little about you</label><textarea id="about" rows="3" placeholder="What would you love someone to know?"></textarea></div><div class="field full"><label for="memberPhoto" data-en="Profile photo (JPG, PNG or WebP · max 8 MB)" data-es="Foto de perfil (JPG, PNG o WebP · máximo 8 MB)">Profile photo (JPG, PNG or WebP · max 8 MB)</label><input id="memberPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="small" id="memberPhotoStatus" data-en="Your photo is stored in your private 423.singles photo space." data-es="Tu foto se guarda en el espacio privado de fotos de 423.singles.">Your photo is stored in your private 423.singles photo space.</small></div><div class="field full"><label for="memberVideo" data-en="Profile video (MP4 or WebM · max 25 MB)" data-es="Video de perfil (MP4 o WebM · máximo 25 MB)">Profile video (MP4 or WebM · max 25 MB)</label><input id="memberVideo" type="file" accept="video/mp4,video/webm"><small class="small" id="memberVideoStatus" data-en="Optional. Videos are stored in a separate private 423.singles media space." data-es="Opcional. Los videos se guardan en un espacio privado de medios de 423.singles.">Optional. Videos are stored in a separate private 423.singles media space.</small></div></div>
    <div class="field full"><button class="btn primary" id="saveProfile" data-i18n="saveProfile">Save profile preview</button> <span class="small" id="profileSaved"></span></div>
   </div>
   <div class="signup-personalize" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
@@ -421,7 +421,7 @@ function renderChats(){const list=document.getElementById("chatList"),title=docu
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function selectChat(i){if(!chats.length)return;currentChat=i;renderChats()}
 function startChat(i){go("messages");toast(lang==="en"?"Private messaging unlocks after a mutual YES.":"Los mensajes privados se activan después de un SÍ mutuo.")}
-function send(){if(!chats.length){toast(lang==="en"?"A mutual YES is required before private messaging.":"Se requiere un SÍ mutuo antes de los mensajes privados.");return;}const input=document.getElementById("messageInput"),v=input.value.trim();if(!v)return;chats[currentChat].msgs.push({mine:true,text:v});input.value="";renderChats();toast(t("sendToast"))}
+async function send(){const input=document.getElementById("messageInput"),v=input.value.trim();if(!v)return;const api=window.supabaseClient||window.singlesSupabase;if(!api){toast(lang==="en"?"Sign in to use private messages.":"Inicia sesión para usar los mensajes privados.");return;}if(!chats.length){toast(lang==="en"?"A mutual YES is required before private messaging.":"Se requiere un SÍ mutuo antes de los mensajes privados.");return;}const {data:auth,error:authError}=await api.auth.getUser();if(authError||!auth.user){toast(lang==="en"?"Sign in to use private messages.":"Inicia sesión para usar los mensajes privados.");return;}const active=chats[currentChat];if(!active?.matchId)return;const button=document.getElementById("sendMessage");if(button)button.disabled=true;try{const {error}=await api.from("singles_messages").insert({match_id:active.matchId,sender_id:auth.user.id,body:v});if(error)throw error;input.value="";await loadSinglesPrivateChats();toast(t("sendToast"));}catch(e){toast(e?.message||(lang==="en"?"Message could not be sent.":"No se pudo enviar el mensaje."));}finally{if(button)button.disabled=false;}}
 function toast(s){const el=document.getElementById("toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
 function likeMember(i){let a=JSON.parse(localStorage.getItem("423likes")||"[]");if(!a.includes(i))a.push(i);localStorage.setItem("423likes",JSON.stringify(a));toast(t("liked"))}
 function openMember(i){const m=members[i];document.getElementById("modalContent").innerHTML=`<div class="kicker">THE SELECTED / 423</div><h3>${m.name}, ${m.age}</h3><img src="${m.img}" style="width:100%;height:220px;object-fit:cover;border-radius:14px"><p class="muted">${m.city} · ${m.headline}</p><p>${m.bio}</p><div class="tags">${m.tags.map(x=>`<span class="tag">${x}</span>`).join("")}</div><p class="small">${lang==="en"?"Relationship intention":"Intención de relación"}: ${m.goal}</p>${m.demo?`<div class="kicker" style="margin-top:18px">${lang==="en"?"10 PROFILE CATEGORIES":"10 CATEGORÍAS DEL PERFIL"}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0">${m.categories.map((c,j)=>`<div style="background:#211a2c;border:1px solid #3b2d50;border-radius:11px;padding:10px"><div class="small">${String(j+1).padStart(2,"0")} · ${lang==="en"?categories[j][1]:catsEs[j]}</div><div style="font-size:12px;margin-top:5px">${c[1]}</div></div>`).join("")}</div><p class="small">${lang==="en"?"Fictional seed profile for layout preview; details are sample content, not verified facts about the person in the photo.":"Perfil ficticio de demostración; los datos son de ejemplo y no están verificados sobre la persona de la foto."}</p>`:""}<button class="btn primary" onclick="startChat(${i});document.getElementById('modal').classList.remove('show')">${t("message")}</button>`;document.getElementById("modal").classList.add("show")}
@@ -431,8 +431,39 @@ function calculate(){document.getElementById("scoreNum").textContent="—";docum
 function go(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"});document.querySelectorAll(".navlinks button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));document.getElementById("navlinks").classList.remove("open")}
 function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll("[data-en][data-es]").forEach(el=>el.textContent=el.dataset[l]);document.querySelectorAll("[data-placeholder-en][data-placeholder-es]").forEach(el=>el.placeholder=el.dataset["placeholder"+(l==="en"?"En":"Es")]);document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(T[l][k])el.textContent=T[l][k]});document.querySelectorAll("[data-i18n-html]").forEach(el=>el.innerHTML=T[l][el.dataset.i18nHtml]);document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=T[l][el.dataset.i18nPlaceholder]);document.getElementById("enBtn").classList.toggle("active",l==="en");document.getElementById("esBtn").classList.toggle("active",l==="es");renderMembers();renderCategories();renderChips();renderEvents();renderTiers();renderChats()}
 function loadQuestionnairePersonal(){try{const q=JSON.parse(localStorage.getItem("423questionnaire")||"{}");if(q.personal){const a=document.getElementById("relationshipMeaning"),b=document.getElementById("feelingAppreciated");if(a)a.value=q.personal.relationshipMeaning||"";if(b)b.value=q.personal.feelingAppreciated||"";}}catch(e){}}
-function saveProfile(){const q=JSON.parse(localStorage.getItem("423questionnaire")||'{"answers":{},"notes":{}}');q.personal={relationshipMeaning:document.getElementById("relationshipMeaning")?.value||"",feelingAppreciated:document.getElementById("feelingAppreciated")?.value||""};const data={name:document.getElementById("displayName").value,age:document.getElementById("age").value,city:document.getElementById("city").value,goal:document.getElementById("goal").value,interests:[...document.querySelectorAll("#interestChips button.on")].map(b=>b.textContent),about:document.getElementById("about").value,questionnaire:q};localStorage.setItem("423profile",JSON.stringify(data));document.getElementById("profileSaved").textContent=t("profileSaved");}
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));document.getElementById("menuBtn").onclick=()=>document.getElementById("navlinks").classList.toggle("open");document.getElementById("enBtn").onclick=()=>setLang("en");loadQuestionnairePersonal();document.getElementById("esBtn").onclick=()=>setLang("es");document.getElementById("sendMessage").onclick=send;document.getElementById("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")send()});document.getElementById("calculate").onclick=calculate;document.getElementById("saveProfile").onclick=saveProfile;document.getElementById("openSignupQuestions").onclick=()=>{document.getElementById("signupQuestionnaire").hidden=false;document.getElementById("openSignupQuestions").textContent=lang==="es"?"Preferencias abiertas":"Preferences opened";document.getElementById("questionnaireStatus").textContent=lang==="es"?"Puedes responder lo que quieras y omitir el resto.":"Answer only what you want; skip the rest.";renderCategories();};document.getElementById("skipSignupQuestions").onclick=()=>{document.getElementById("signupQuestionnaire").hidden=true;document.getElementById("questionnaireStatus").textContent=lang==="es"?"Omitiste las preguntas. Puedes volver cuando quieras.":"Skipped. You can come back any time.";};document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")});document.getElementById("filterBtn").onclick=()=>{document.getElementById("modalContent").innerHTML=`<div class="kicker">423 DISCOVERY</div><h3>${t("filterModal")}</h3><p class="muted">${t("filterText")}</p><div class="optionchips"><button onclick="renderMembers();document.getElementById('modal').classList.remove('show')">${t("allMembers")}</button><button onclick="renderMembers();document.getElementById('modal').classList.remove('show')">${t("nearby")}</button><button onclick="renderMembers();document.getElementById('modal').classList.remove('show')">${t("serious")}</button></div>`;document.getElementById("modal").classList.add("show")};document.querySelectorAll("[data-node]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".dial-node").forEach(n=>n.classList.remove("selected"));b.classList.add("selected");go("selected")});
+async function saveProfile(){const q=JSON.parse(localStorage.getItem("423questionnaire")||'{"answers":{},"notes":{}}');q.personal={relationshipMeaning:document.getElementById("relationshipMeaning")?.value||"",feelingAppreciated:document.getElementById("feelingAppreciated")?.value||""};const data={name:document.getElementById("displayName").value.trim(),age:document.getElementById("age").value,city:document.getElementById("city").value.trim(),goal:document.getElementById("goal").value,interests:[...document.querySelectorAll("#interestChips button.on")].map(b=>b.textContent),about:document.getElementById("about").value,questionnaire:q};localStorage.setItem("423profile",JSON.stringify(data));const status=document.getElementById("profileSaved");try{const api=window.supabaseClient||window.singlesSupabase;if(api){const {data:auth,error:authError}=await api.auth.getUser();if(authError)throw authError;if(auth.user){const {data:existing,error:readError}=await api.from("singles_member_profiles").select("user_id,display_name,video_path").eq("user_id",auth.user.id).maybeSingle();if(readError)throw readError;if(!existing)throw new Error(lang==="en"?"Complete your member profile in Account access first.":"Primero completa tu perfil desde Acceso de miembros.");let photoPath=null;const photoFile=document.getElementById("memberPhoto")?.files?.[0];if(photoFile){if(!["image/jpeg","image/png","image/webp"].includes(photoFile.type)||photoFile.size>8*1024*1024)throw new Error(lang==="en"?"Choose a JPG, PNG or WebP image under 8 MB.":"Elige una imagen JPG, PNG o WebP de menos de 8 MB.");const ext=photoFile.type==="image/jpeg"?"jpg":photoFile.type==="image/png"?"png":"webp";photoPath=auth.user.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await api.storage.from("singles-member-photos").upload(photoPath,photoFile,{contentType:photoFile.type,upsert:false});if(uploadError)throw uploadError;}const updates={display_name:data.name||existing.display_name,city:data.city||null,relationship_goal:data.goal||null,interests:data.interests,bio:data.about||null,category_answers:q,languages:[lang()],updated_at:new Date().toISOString()};if(photoPath)updates.photo_path=photoPath;let videoPath=null;const videoFile=document.getElementById("memberVideo")?.files?.[0];if(videoFile){if(!["video/mp4","video/webm"].includes(videoFile.type)||videoFile.size>25*1024*1024)throw new Error(lang==="en"?"Choose an MP4 or WebM video under 25 MB.":"Elige un video MP4 o WebM de menos de 25 MB.");const ext=videoFile.type==="video/mp4"?"mp4":"webm";videoPath=auth.user.id+"/"+crypto.randomUUID()+"."+ext;const {error:videoError}=await api.storage.from("singles-member-videos").upload(videoPath,videoFile,{contentType:videoFile.type,upsert:false});if(videoError)throw videoError;}if(videoPath)updates.video_path=videoPath;const {error}=await api.from("singles_member_profiles").update(updates).eq("user_id",auth.user.id);if(error)throw error;status.textContent=lang==="en"?"Profile saved to your 423.singles account.":"Perfil guardado en tu cuenta de 423.singles.";return;}}status.textContent=lang==="en"?"Preview saved on this device. Sign in to save it to your account.":"Vista previa guardada en este dispositivo. Inicia sesión para guardarla en tu cuenta.";}catch(e){status.textContent=e?.message||(lang==="en"?"Could not save your member profile.":"No se pudo guardar tu perfil.");}}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));document.getElementById("menuBtn").onclick=()=>document.getElementById("navlinks").classList.toggle("open");document.getElementById("enBtn").onclick=()=>setLang("en");loadQuestionnairePersonal();document.getElementById("esBtn").onclick=()=>setLang("es");document.getElementById("sendMessage").onclick=send;document.getElementById("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")send()});document.getElementById("calculate").onclick=calculate;document.getElementById("saveProfile").onclick=saveProfile;document.getElementById("openSignupQuestions").onclick=()=>{document.getElementById("signupQuestionnaire").hidden=false;document.getElementById("openSignupQuestions").textContent=lang==="es"?"Preferencias abiertas":"Preferences opened";document.getElementById("questionnaireStatus").textContent=lang==="es"?"Puedes responder lo que quieras y omitir el resto.":"Answer only what you want; skip the rest.";renderCategories();};document.getElementById("skipSignupQuestions").onclick=()=>{document.getElementById("signupQuestionnaire").hidden=true;document.getElementById("questionnaireStatus").textContent=lang==="es"?"Omitiste las preguntas. Puedes volver cuando quieras.":"Skipped. You can come back any time.";};document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")});document.getElementById("filterBtn").onclick=async()=>{
+ const api=window.supabaseClient||window.singlesSupabase;
+ const title=lang==="en"?"Your discovery preferences":"Tus preferencias de descubrimiento";
+ const label=lang==="en"?"Choose all that apply":"Elige todas las opciones que correspondan";
+ const options=(items)=>items.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'">'+x+'</option>').join("");
+ document.getElementById("modalContent").innerHTML='<div class="kicker">423 DISCOVERY</div><h3>'+title+'</h3><p class="muted">'+(lang==="en"?"These filters are private and shape the introductions you receive.":"Estos filtros son privados y personalizan las presentaciones que recibes.")+'</p><form id="singlesPreferenceForm" style="display:grid;gap:13px"><div class="grid-2"><label class="field">'+(lang==="en"?"Minimum age":"Edad mínima")+'<input id="prefMinAge" type="number" min="18" max="99" value="18" required></label><label class="field">'+(lang==="en"?"Maximum age":"Edad máxima")+'<input id="prefMaxAge" type="number" min="18" max="110" value="99" required></label></div><label class="field">'+(lang==="en"?"Gender identities":"Identidades de género")+'<small class="small">'+label+'</small><select id="prefGenders" multiple size="5">'+options(["Woman","Man","Non-binary","Couple","Another identity","Prefer not to say"])+'</select></label><label class="field">'+(lang==="en"?"Orientations":"Orientaciones")+'<small class="small">'+label+'</small><select id="prefOrientations" multiple size="5">'+options(["Straight","Gay","Lesbian","Bisexual","Pansexual","Queer","Asexual","Questioning","Prefer not to say"])+'</select></label><label class="field">'+(lang==="en"?"Relationship goals":"Objetivos de relación")+'<small class="small">'+label+'</small><select id="prefGoals" multiple size="4">'+options(["Long-term relationship","Meaningful dating","Friendship first","Open to exploring"])+'</select></label><label class="field">'+(lang==="en"?"Relationship structures":"Estructuras de relación")+'<small class="small">'+label+'</small><select id="prefStructures" multiple size="4">'+options(["Monogamous","Ethically non-monogamous","Open to discussing","Couple seeking connection"])+'</select></label><button class="btn primary" type="submit">'+(lang==="en"?"Save preferences":"Guardar preferencias")+'</button><span class="small" id="prefStatus" aria-live="polite"></span></form>';
+ document.getElementById("modal").classList.add("show");
+ const form=document.getElementById("singlesPreferenceForm");
+ const status=document.getElementById("prefStatus");
+ if(!api){status.textContent=lang==="en"?"Sign in to save your private filters.":"Inicia sesión para guardar tus filtros privados.";return;}
+ const {data:auth,error:authError}=await api.auth.getUser();
+ if(authError||!auth.user){status.textContent=lang==="en"?"Sign in to save your private filters.":"Inicia sesión para guardar tus filtros privados.";return;}
+ const {data:pref,error:prefError}=await api.from("singles_member_preferences").select("min_age,max_age,preferred_genders,preferred_orientations,relationship_goals,relationship_structures").eq("user_id",auth.user.id).maybeSingle();
+ if(prefError){status.textContent=prefError.message;return;}
+ if(pref){
+  document.getElementById("prefMinAge").value=pref.min_age;
+  document.getElementById("prefMaxAge").value=pref.max_age;
+  const set=(id,values)=>{const wanted=new Set(values||[]);[...document.getElementById(id).options].forEach(o=>o.selected=wanted.has(o.value));};
+  set("prefGenders",pref.preferred_genders);set("prefOrientations",pref.preferred_orientations);set("prefGoals",pref.relationship_goals);set("prefStructures",pref.relationship_structures);
+ }
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const min=Number(document.getElementById("prefMinAge").value),max=Number(document.getElementById("prefMaxAge").value);
+  if(min<18||max<min||max>110){status.textContent=lang==="en"?"Choose a valid age range (18+).":"Elige un rango de edad válido (18+).";return;}
+  const values=id=>[...document.getElementById(id).selectedOptions].map(o=>o.value);
+  const row={user_id:auth.user.id,min_age:min,max_age:max,preferred_genders:values("prefGenders"),preferred_orientations:values("prefOrientations"),relationship_goals:values("prefGoals"),relationship_structures:values("prefStructures"),updated_at:new Date().toISOString()};
+  const button=form.querySelector("button[type=submit]");button.disabled=true;
+  const {error}=await api.from("singles_member_preferences").upsert(row,{onConflict:"user_id"});
+  button.disabled=false;
+  status.textContent=error?error.message:(lang==="en"?"Preferences saved. Your next introductions will use these filters.":"Preferencias guardadas. Tus próximas presentaciones usarán estos filtros.");
+  if(!error)window.refreshSinglesIntroductions?.();
+ });
+};document.querySelectorAll("[data-node]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".dial-node").forEach(n=>n.classList.remove("selected"));b.classList.add("selected");go("selected")});
 renderMembers();renderCategories();renderChips();renderEvents();renderTiers();renderChats();calculate();
 </script><script>
 (()=>{let current=1,entry='';const $=id=>document.getElementById(id);const status=txt=>{if($('dialEntry'))$('dialEntry').textContent=txt};
@@ -492,6 +523,8 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  document.querySelectorAll('[data-phone-lang]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.phoneLang==='en'?'enBtn':'esBtn')?.click()));
  document.querySelectorAll('[data-phone-nav]').forEach(b=>b.addEventListener('click',()=>{const id={home:'home',matches:'selected',messages:'messages',events:'events',more:'membership'}[b.dataset.phoneNav];document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}));
  document.querySelectorAll('.phone-keypad [data-key]').forEach(b=>b.addEventListener('click',()=>document.querySelector('.smart-keypad [data-key="'+b.dataset.key+'"]')?.click()));
+ window.addEventListener('singles:auth-ready',updateStatus);
+ window.addEventListener('singles:auth-state',updateStatus);
  updateStatus();
 })();
 </script>
@@ -506,57 +539,89 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 
 <script id="423-phone-live-wiring">
 (function(){
- function boot(){
+ async function boot(){
   const photo=document.getElementById('dialMemberPhoto');
   const name=document.getElementById('dialMemberName');
   const meta=document.getElementById('dialMemberMeta');
   const accept=document.getElementById('answerMember');
   const reject=document.getElementById('declineMember');
   const entry=document.getElementById('dialEntry');
-  if(!photo||!name||!meta||!accept||!reject) return;
-  let list=[];
-  try { list=members.filter(m=>m && m.img); } catch(e) {}
-  if(!list.length) {
-   name.textContent='Your next introduction';
-   meta.textContent='Member previews will appear here';
-   return;
+  if(!photo||!name||!meta||!accept||!reject)return;
+  const language=()=>document.documentElement.lang==='es'?'es':'en';
+  const copy={
+   en:{intro:'Sign in and complete your profile to see real member introductions.',inactive:'Activate your profile to receive introductions.',empty:'No member introductions with photos are available yet.',error:'Could not load introductions. Please try again.',interest:'Your interest is private until the other member independently says yes.',match:'It is a mutual YES — you have a match!',passed:'Introduction passed.',demo:'Preview profile only — no member is contacted.'},
+   es:{intro:'Inicia sesión y completa tu perfil para ver presentaciones reales.',inactive:'Activa tu perfil para recibir presentaciones.',empty:'Todavía no hay presentaciones de miembros con fotos.',error:'No se pudieron cargar las presentaciones. Inténtalo de nuevo.',interest:'Tu interés es privado hasta que la otra persona también diga que sí.',match:'¡Ambos dijeron que sí! Tienes una conexión.',passed:'Presentación omitida.',demo:'Perfil de vista previa; no se contacta a ningún miembro.'}
+  };
+  const t=k=>copy[language()][k];
+  const getApi=()=>window.supabaseClient||window.singlesSupabase;
+  let user=null, list=[], index=0, demoOnly=false;
+  function setStatus(text){meta.textContent=text;}
+  function display(m){
+   if(!m){name.textContent='423.singles';photo.removeAttribute('src');photo.alt='';setStatus(t('empty'));return;}
+   photo.src=m.image_url||m.img||'';
+   photo.alt=m.name||m.display_name||'423.singles member';
+   name.textContent=m.name||m.display_name||'Member';
+   const details=[m.city,m.headline].filter(Boolean).join(' · ');
+   setStatus(details|| (demoOnly?t('demo'):t('interest')));
+   if(entry)entry.textContent='423 · CHATTANOOGA';
   }
-  let index=0;
-  try { const saved=Number(localStorage.getItem('423-phone-member-index')); if(Number.isInteger(saved)&&saved>=0) index=saved%list.length; } catch(e) {}
-  function show(){
-   const m=list[index];
-   photo.src=m.img;
-   photo.alt='Featured member '+m.name;
-   name.textContent=m.name+(m.age?', '+m.age:'');
-   meta.textContent=[m.city,m.headline].filter(Boolean).join(' · ');
-   if(entry) entry.textContent='423 · CHATTANOOGA';
-   try { localStorage.setItem('423-phone-member-index',String(index)); } catch(e) {}
+  function advance(){if(!list.length)return;index=(index+1)%list.length;display(list[index]);}
+  async function loadLive(){
+   const api=getApi();
+   if(!api||!api.auth)return false;
+   const {data:auth,error:authError}=await api.auth.getUser();
+   if(authError||!auth.user)return false;
+   user=auth.user;
+   const {data:own,error:ownError}=await api.from('singles_member_profiles').select('user_id,visibility').eq('user_id',user.id).maybeSingle();
+   if(ownError){setStatus(t('error'));return true;}
+   if(!own||own.visibility!=='active'){setStatus(t('inactive'));name.textContent=language()==='es'?'Tu perfil':'Your profile';photo.removeAttribute('src');return true;}
+   const {data:profiles,error}=await api.rpc('singles_discover_members',{max_results:40});
+   if(error){setStatus(t('error'));return true;}
+   for(const p of (profiles||[])){
+    if(!p.photo_path)continue;
+    const {data:signed,error:signedError}=await api.storage.from('singles-member-photos').createSignedUrl(p.photo_path,1800);
+    if(!signedError&&signed?.signedUrl)list.push({...p,name:p.display_name,image_url:signed.signedUrl});
+   }
+   if(!list.length){setStatus(t('empty'));name.textContent='423.singles';photo.removeAttribute('src');return true;}
+   return true;
   }
-  accept.addEventListener('click',function(){
-   const m=list[index];
-   try {
-    const a=JSON.parse(localStorage.getItem('423-interest')||'[]');
-    if(!a.includes(m.name)) a.push(m.name);
-    localStorage.setItem('423-interest',JSON.stringify(a));
-   } catch(e) {}
-   accept.querySelector('b').textContent=(document.documentElement.lang==='es'?'INTERÉS GUARDADO':'INTEREST SAVED');
-   meta.textContent=(document.documentElement.lang==='es'?'Solo demostración: no se notifica a ningún miembro.':'Demo only: no member is notified.');
-   accept.disabled=true;
-   setTimeout(()=>{accept.disabled=false;index=(index+1)%list.length;show();},1100);
-  });
-  reject.addEventListener('click',function(){
-   const m=list[index];
-   try {
-    const a=JSON.parse(localStorage.getItem('423-passed')||'[]');
-    if(!a.includes(m.name)) a.push(m.name);
-    localStorage.setItem('423-passed',JSON.stringify(a));
-   } catch(e) {}
-   index=(index+1)%list.length; show();
-  });
-  show();
+  try{
+   const authenticated=await loadLive();
+   if(!authenticated){
+    demoOnly=true;
+    try{list=(window.members||[]).filter(m=>m&&m.demo&&m.img);}catch(_){list=[];}
+    if(!list.length){name.textContent='423.singles';photo.removeAttribute('src');setStatus(t('intro'));return;}
+   }
+  }catch(_){setStatus(t('error'));return;}
+  display(list[index]);
+  accept.onclick=async function(){
+   const api=getApi();const m=list[index];if(!m||!api)return;
+   if(demoOnly){setStatus(t('demo'));return;}
+   accept.disabled=true;reject.disabled=true;
+   try{
+    const {data,error}=await api.rpc('singles_record_interest',{target_user_id:m.user_id,choice:'yes'});
+    if(error)throw error;
+    if(data&&data.mutual){setStatus(t('match'));if(typeof toast==='function')toast(t('match'));}
+    else{setStatus(t('interest'));if(typeof toast==='function')toast(t('interest'));}
+    setTimeout(advance,900);
+   }catch(e){setStatus(e?.message||t('error'));}
+   finally{accept.disabled=false;reject.disabled=false;}
+  };
+  reject.onclick=async function(){
+   const api=getApi();const m=list[index];if(!m||!api)return;
+   if(demoOnly){setStatus(t('demo'));advance();return;}
+   accept.disabled=true;reject.disabled=true;
+   try{
+    const {error}=await api.rpc('singles_record_interest',{target_user_id:m.user_id,choice:'no'});
+    if(error)throw error;
+    setStatus(t('passed'));advance();
+   }catch(e){setStatus(e?.message||t('error'));}
+   finally{accept.disabled=false;reject.disabled=false;}
+  };
  }
- if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
- else boot();
+ window.refreshSinglesIntroductions=boot;
+ function start(){boot().then(()=>{const api=getApi();if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange(()=>{boot();});});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
 
@@ -735,6 +800,325 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
    observer.observe(document.body,{childList:true,subtree:true});
  });
  window.addEventListener("load",function(){apply(document.body,document.documentElement.lang);});
+})();
+</script>
+
+
+<!-- 423.singles member authentication and profile foundation -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<style id="423-member-auth-styles">
+#singlesAuthOpen{margin-left:8px;border:1px solid #C21868;background:#C2186828;color:#fff8fc;border-radius:12px;padding:9px 13px;font-weight:700}
+#singlesAuthModal{position:fixed;inset:0;z-index:1000;background:#08050dcc;display:none;place-items:center;padding:16px;overflow:auto}
+#singlesAuthModal.open{display:grid}
+#singlesAuthModal .auth-card{width:min(620px,100%);max-height:92vh;overflow:auto;background:#21102F;border:1px solid #C21868;border-radius:22px;padding:22px;box-shadow:0 24px 80px #000b}
+#singlesAuthModal h2{margin:0 0 6px;font:700 25px "DM Sans",sans-serif}
+#singlesAuthModal p{color:#c5b4ca;font-size:13px;line-height:1.5}
+#singlesAuthModal .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#singlesAuthModal label{display:block;font-size:12px;color:#e9f7f4;margin:8px 0 6px}
+#singlesAuthModal input,#singlesAuthModal select,#singlesAuthModal textarea{width:100%;background:#100b18;color:#fff8fc;border:1px solid #68405f;border-radius:10px;padding:11px}
+#singlesAuthModal textarea{min-height:76px;resize:vertical}
+#singlesAuthModal .wide{grid-column:1/-1}
+#singlesAuthModal .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#singlesAuthModal .auth-status{min-height:22px;color:#a8e8d7;font-size:13px;margin-top:12px}
+#singlesAuthModal .auth-secondary{background:transparent;border:1px solid #68405f;color:#fff8fc}
+#singlesAuthModal .auth-close{float:right;background:transparent;border:0;color:#fff;font-size:24px}
+#singlesAuthStatus{font-size:11px;color:#c5b4ca;margin-left:6px}
+@media(max-width:600px){#singlesAuthModal .auth-grid{grid-template-columns:1fr}#singlesAuthModal .wide{grid-column:auto}}
+</style>
+<div id="singlesAuthModal" role="dialog" aria-modal="true" aria-labelledby="singlesAuthTitle">
+ <section class="auth-card">
+  <button type="button" class="auth-close" id="singlesAuthClose" aria-label="Close">×</button>
+  <div class="eyebrow">423.SINGLES · MEMBER ACCESS</div>
+  <h2 id="singlesAuthTitle">Welcome to your private circle</h2>
+  <p id="singlesAuthIntro">Create your account or sign in. Your dating profile and activity stay in 423.singles data tables.</p>
+  <div class="auth-actions" style="margin:10px 0">
+   <button class="btn primary" type="button" id="singlesModeSignup">Create account</button>
+   <button class="btn auth-secondary" type="button" id="singlesModeLogin">Sign in</button>
+   <button class="btn auth-secondary" type="button" id="singlesModeProfile" hidden>Complete profile</button>
+  </div>
+  <form id="singlesAuthForm">
+   <div class="auth-grid">
+    <div class="field wide"><label for="singlesEmail">Email</label><input id="singlesEmail" type="email" autocomplete="email" required maxlength="254"></div>
+    <div class="field wide"><label for="singlesPassword">Password</label><input id="singlesPassword" type="password" autocomplete="current-password" minlength="8" required></div>
+    <div class="field" data-signup-field><label for="singlesDisplayName">Display name</label><input id="singlesDisplayName" maxlength="40" autocomplete="nickname"></div>
+    <div class="field" data-signup-field><label for="singlesDob">Date of birth (18+)</label><input id="singlesDob" type="date" autocomplete="bday"></div>
+    <div class="field" data-signup-field><label for="singlesCity">City</label><input id="singlesCity" maxlength="80" placeholder="City / area"></div>
+    <div class="field" data-signup-field><label for="singlesGender">Gender identity</label><select id="singlesGender"><option value="">Choose</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Couple</option><option>Another identity</option><option>Prefer not to say</option></select></div>
+    <div class="field" data-signup-field><label for="singlesOrientation">Orientation</label><select id="singlesOrientation"><option value="">Choose</option><option>Straight</option><option>Gay</option><option>Lesbian</option><option>Bisexual</option><option>Pansexual</option><option>Queer</option><option>Asexual</option><option>Questioning</option><option>Prefer to self-describe</option><option>Prefer not to say</option></select></div>
+    <div class="field" data-signup-field><label for="singlesGoal">Relationship goal</label><select id="singlesGoal"><option value="">Choose</option><option>Long-term relationship</option><option>Meaningful dating</option><option>Friendship first</option><option>Open to exploring</option></select></div>
+    <div class="field" data-signup-field><label for="singlesStructure">Relationship structure</label><select id="singlesStructure"><option value="">Choose</option><option>Monogamous</option><option>Ethically non-monogamous</option><option>Open to discussing</option><option>Couple seeking connection</option></select></div>
+    <div class="field wide" data-signup-field><label for="singlesHeadline">A short headline (optional)</label><input id="singlesHeadline" maxlength="100"></div>
+    <div class="field wide" data-signup-field><label for="singlesBio">About you (optional)</label><textarea id="singlesBio" maxlength="1000"></textarea></div><div class="field wide" data-signup-field><label style="display:flex;gap:9px;align-items:flex-start"><input id="singlesVisible" type="checkbox" style="width:auto;margin-top:2px"> <span>Show my profile to eligible 423.singles members</span></label></div>
+   </div>
+   <div class="auth-actions">
+    <button class="btn primary" id="singlesAuthSubmit" type="submit">Create account</button>
+    <button class="btn auth-secondary" id="singlesForgot" type="button">Reset password</button>
+    <button class="btn auth-secondary" id="singlesSignOut" type="button" hidden>Sign out</button>
+   </div>
+   <div class="auth-status" id="singlesAuthMessage" role="status" aria-live="polite"></div>
+  </form>
+  <p style="font-size:11px">Account identity is provided by the shared Supabase Auth service used by 423.rent and 423.news. 423.singles dating profiles, matches, messages, and Claudia history are stored separately. Do not create a second account if you already use that shared sign-in.</p>
+ </section>
+</div>
+<script id="423-singles-auth-client">
+(function(){
+ 'use strict';
+ const SUPABASE_URL='https://kdiwehqtezlhecxsoysj.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_EebBmZ2A0sCK_P8gFdVrKQ_DTw0YvU0';
+ const words={
+  en:{access:'Member access',welcome:'Welcome to your private circle',intro:'Create your account or sign in. Your dating profile and activity stay in 423.singles data tables.',create:'Create account',signin:'Sign in',complete:'Complete profile',email:'Email',password:'Password',name:'Display name',dob:'Date of birth (18+)',city:'City',gender:'Gender identity',orientation:'Orientation',goal:'Relationship goal',structure:'Relationship structure',headline:'A short headline (optional)',bio:'About you (optional)',visible:'Show my profile to eligible 423.singles members',submitCreate:'Create account',submitLogin:'Sign in',reset:'Reset password',signout:'Sign out',signed:'Signed in',profileSaved:'Your 423.singles profile is saved.',profileNeeded:'You are signed in. Complete your dating profile to continue.',checkEmail:'Check your email to confirm your account, then sign in here.',resetSent:'Password reset email sent if the address exists.',loggedOut:'You are signed out.',missing:'Please complete your name and date of birth. Members must be 18 or older.',failed:'Could not complete that request. Please check your details and try again.',noClient:'The secure sign-in service did not load. Refresh and try again.',shared:'This sign-in is shared with 423.rent and 423.news; dating data remains separate.',active:'Profile active',paused:'Profile saved privately. You can activate it after reviewing your details.'},
+  es:{access:'Acceso de miembros',welcome:'Te damos la bienvenida a tu círculo privado',intro:'Crea tu cuenta o inicia sesión. Tu perfil y actividad de citas permanecen en las tablas de 423.singles.',create:'Crear cuenta',signin:'Iniciar sesión',complete:'Completar perfil',email:'Correo electrónico',password:'Contraseña',name:'Nombre para mostrar',dob:'Fecha de nacimiento (18+)',city:'Ciudad',gender:'Identidad de género',orientation:'Orientación',goal:'Objetivo de relación',structure:'Estructura de relación',headline:'Un breve titular (opcional)',bio:'Acerca de ti (opcional)',visible:'Mostrar mi perfil a miembros elegibles de 423.singles',submitCreate:'Crear cuenta',submitLogin:'Iniciar sesión',reset:'Restablecer contraseña',signout:'Cerrar sesión',signed:'Sesión iniciada',profileSaved:'Tu perfil de 423.singles está guardado.',profileNeeded:'Ya iniciaste sesión. Completa tu perfil para continuar.',checkEmail:'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.',resetSent:'Si la dirección existe, recibirás un correo para restablecer la contraseña.',loggedOut:'Has cerrado sesión.',missing:'Completa tu nombre y fecha de nacimiento. Debes tener al menos 18 años.',failed:'No se pudo completar la solicitud. Revisa tus datos e inténtalo de nuevo.',noClient:'No se cargó el servicio seguro de inicio de sesión. Actualiza la página e inténtalo de nuevo.',shared:'Este acceso se comparte con 423.rent y 423.news; los datos de citas permanecen separados.',active:'Perfil activo',paused:'Perfil guardado de forma privada. Puedes activarlo después de revisar tus datos.'}
+ };
+ let mode='signup', client=null, session=null;
+ const $=id=>document.getElementById(id);
+ const lang=()=>document.documentElement.lang==='es'?'es':'en';
+ const t=k=>words[lang()][k]||words.en[k]||k;
+ const modal=$('singlesAuthModal'), form=$('singlesAuthForm'), message=$('singlesAuthMessage');
+ function showMessage(v){message.textContent=v||''}
+ function profileData(){
+  return {display_name:$('singlesDisplayName').value.trim(),date_of_birth:$('singlesDob').value,city:$('singlesCity').value.trim()||null,area_code:'423',gender_identity:$('singlesGender').value||null,orientation:$('singlesOrientation').value||null,relationship_goal:$('singlesGoal').value||null,relationship_structure:$('singlesStructure').value||null,headline:$('singlesHeadline').value.trim()||null,bio:$('singlesBio').value.trim()||null,languages:[lang()],visibility:$('singlesVisible').checked?'active':'paused'};
+ }
+ function applyAuthLanguage(){
+  const labels={singlesEmail:'email',singlesPassword:'password',singlesDisplayName:'name',singlesDob:'dob',singlesCity:'city',singlesGender:'gender',singlesOrientation:'orientation',singlesGoal:'goal',singlesStructure:'structure',singlesHeadline:'headline',singlesBio:'bio'};
+  Object.entries(labels).forEach(([id,key])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=t(key);});
+  const visible=$('singlesVisible')?.parentElement?.querySelector('span');if(visible)visible.textContent=t('visible');
+  const optionTranslations={singlesGender:{Choose:'Selecciona',Woman:'Mujer',Man:'Hombre','Non-binary':'No binario',Couple:'Pareja','Another identity':'Otra identidad','Prefer not to say':'Prefiero no decirlo'},singlesOrientation:{Choose:'Selecciona',Straight:'Heterosexual',Gay:'Gay',Lesbian:'Lesbiana',Bisexual:'Bisexual',Pansexual:'Pansexual',Queer:'Queer',Asexual:'Asexual',Questioning:'Explorando','Prefer to self-describe':'Prefiero describirlo','Prefer not to say':'Prefiero no decirlo'},singlesGoal:{Choose:'Selecciona','Long-term relationship':'Relación a largo plazo','Meaningful dating':'Citas con intención','Friendship first':'Primero amistad','Open to exploring':'Abierto/a a explorar'},singlesStructure:{Choose:'Selecciona',Monogamous:'Monógama','Ethically non-monogamous':'No monógama ética','Open to discussing':'Abierto/a a conversar','Couple seeking connection':'Pareja en busca de conexión'}};
+  Object.entries(optionTranslations).forEach(([id,map])=>{const select=$(id);if(!select)return;[...select.options].forEach(option=>{if(!option.dataset.en){option.dataset.en=option.value;option.dataset.es=map[option.value]||option.textContent;}option.value=option.dataset.en;option.textContent=lang()==='es'?option.dataset.es:option.dataset.en;});});
+
+  $('singlesModeSignup').textContent=t('create');$('singlesModeLogin').textContent=t('signin');$('singlesModeProfile').textContent=t('complete');$('singlesForgot').textContent=t('reset');$('singlesSignOut').textContent=t('signout');
+ }
+ function setMode(next){
+  mode=next;
+  const signup=next==='signup'||next==='profile';
+  document.querySelectorAll('[data-signup-field]').forEach(el=>el.hidden=!signup);
+  $('singlesModeSignup').hidden=next==='profile'||next==='account';
+  $('singlesModeLogin').hidden=next==='profile'||next==='account';
+  $('singlesModeProfile').hidden=next!=='profile';
+  $('singlesEmail').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesPassword').parentElement.hidden=next==='profile'||next==='account';
+  $('singlesAuthSubmit').hidden=next==='account';
+  $('singlesAuthSubmit').textContent=t(next==='login'?'submitLogin':'submitCreate');
+  $('singlesAuthTitle').textContent=t(next==='login'?'signin':next==='profile'?'complete':'welcome');
+  $('singlesAuthIntro').textContent=t('intro');
+  $('singlesForgot').hidden=next!=='login';
+  $('singlesSignOut').hidden=!session;
+  $('singlesEmail').required=next!=='profile'&&next!=='account';
+  $('singlesPassword').required=next!=='profile'&&next!=='account';
+  showMessage('');applyAuthLanguage();
+ }
+ function open(){modal.classList.add('open');document.body.style.overflow='hidden';}
+ function close(){modal.classList.remove('open');document.body.style.overflow='';}
+ function age18(dob){if(!dob)return false;const d=new Date(dob+'T00:00:00');const now=new Date();const cut=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());return d<=cut;}
+ async function saveProfile(data){
+  if(!session)throw new Error('Authentication required');
+  const row={user_id:session.user.id,...data,updated_at:new Date().toISOString()};
+  const {data:existing,error:readError}=await client.from('singles_member_profiles').select('user_id,display_name,city,area_code,gender_identity,orientation,relationship_goal,relationship_structure,headline,bio,languages,interests,category_answers,photo_path,visibility,created_at,updated_at').eq('user_id',session.user.id).maybeSingle();
+  if(readError)throw readError;
+  if(existing){
+   const {error}=await client.from('singles_member_profiles').update(row).eq('user_id',session.user.id);
+   if(error)throw error;
+  }else{
+   const {error}=await client.from('singles_member_profiles').insert(row);
+   if(error)throw error;
+  }
+  try{await client.from('singles_member_preferences').upsert({user_id:session.user.id},{onConflict:'user_id'});}catch(_){}
+  return true;
+ }
+ async function ensureProfile(){
+  if(!session)return;
+  const {data,error}=await client.from('singles_member_profiles').select('user_id,display_name,city,area_code,gender_identity,orientation,relationship_goal,relationship_structure,headline,bio,languages,interests,category_answers,photo_path,visibility,created_at,updated_at').eq('user_id',session.user.id).maybeSingle();
+  if(error){showMessage(error.message);return;}
+  if(data){
+   setMode('account');
+   showMessage(t(data.visibility==='active'?'active':'paused')+' · '+t('signed')+': '+session.user.email);
+   $('singlesAuthSubmit').hidden=true;$('singlesSignOut').hidden=false;
+  }else{
+   setMode('profile');showMessage(t('profileNeeded'));$('singlesSignOut').hidden=false;
+  }
+  $('singlesAuthOpen').textContent=session.user.email||'Account';
+  $('singlesAuthOpen').setAttribute('aria-label',t('signed')+' '+(session.user.email||''));
+ }
+ function authReady(){
+  if(!window.supabase||!window.supabase.createClient)return false;
+  if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.supabaseClient=client;window.singlesSupabase=client;
+  return true;
+ }
+ addButton();
+ $('singlesAuthOpen').addEventListener('click',()=>{if(!authReady()){open();showMessage(t('noClient'));return;}open();if(session)ensureProfile();else setMode('signup');});
+ $('singlesAuthClose').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ $('singlesModeSignup').addEventListener('click',()=>setMode('signup'));
+ $('singlesModeLogin').addEventListener('click',()=>setMode('login'));
+ $('singlesModeProfile').addEventListener('click',()=>setMode('profile'));
+ $('singlesForgot').addEventListener('click',async()=>{if(!authReady())return showMessage(t('noClient'));const email=$('singlesEmail').value.trim();if(!email)return showMessage(t('email'));const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});showMessage(error?error.message:t('resetSent'));});
+ $('singlesSignOut').addEventListener('click',async()=>{if(!authReady())return;const {error}=await client.auth.signOut();if(error)return showMessage(error.message);session=null;$('singlesAuthOpen').textContent=t('signin');$('singlesAuthSubmit').hidden=false;setMode('login');showMessage(t('loggedOut'));});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!authReady())return showMessage(t('noClient'));
+  const email=$('singlesEmail').value.trim(),password=$('singlesPassword').value;
+  const submit=$('singlesAuthSubmit');submit.disabled=true;
+  try{
+   if(mode==='signup'){
+    const p=profileData();if(!p.display_name||!age18(p.date_of_birth))return showMessage(t('missing'));
+    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+    if(error)throw error;
+    session=data.session;
+    if(session){await saveProfile(p);showMessage(t('profileSaved'));await ensureProfile();}
+    else showMessage(t('checkEmail'));
+   }else if(mode==='login'){
+    const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+    session=data.session;await ensureProfile();
+   }else{
+    const p=profileData();if(!p.display_name||!age18(p.date_of_birth))return showMessage(t('missing'));
+    await saveProfile(p);showMessage(t('profileSaved'));await ensureProfile();
+   }
+  }catch(err){showMessage(err&&err.message?err.message:t('failed'));}
+  finally{submit.disabled=false;}
+ });
+ window.setLang= (function(original){return function(l){if(typeof original==='function')original(l);applyAuthLanguage();const b=$('singlesAuthOpen');if(b&&!session)b.textContent=words[l==='es'?'es':'en'].signin;};})(window.setLang);
+ if(authReady()){
+  client.auth.getSession().then(({data})=>{session=data.session;if(session){$('singlesAuthOpen').textContent=session.user.email||t('signed');}});
+  client.auth.onAuthStateChange((_event,next)=>{session=next;if(!session){$('singlesAuthOpen').textContent=t('signin');$('singlesAuthSubmit').hidden=false;}else{$('singlesAuthOpen').textContent=session.user.email||t('signed');}window.dispatchEvent(new Event('singles:auth-state'));});
+  window.dispatchEvent(new Event('singles:auth-ready'));
+ }
+ function addButton(){
+  if($('singlesAuthOpen'))return;
+  const nav=document.querySelector('.nav');
+  if(!nav)return;
+  const button=document.createElement('button');button.id='singlesAuthOpen';button.type='button';button.textContent=t('signin');button.addEventListener('click',()=>{open();if(session)ensureProfile();else setMode('signup');});
+  const langControl=nav.querySelector('.lang');if(langControl)langControl.before(button);else nav.append(button);
+  const status=document.createElement('span');status.id='singlesAuthStatus';status.textContent='';button.after(status);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButton,{once:true});else addButton();
+})();
+</script>
+
+
+<script id="423-live-private-messaging">
+(function(){
+ async function loadSinglesPrivateChats(){
+  const api=window.supabaseClient||window.singlesSupabase;
+  if(!api){chats=[];currentChat=0;renderChats();return;}
+  const {data:auth,error:authError}=await api.auth.getUser();
+  if(authError||!auth.user){chats=[];currentChat=0;renderChats();return;}
+  const userId=auth.user.id;
+  const {data:matches,error}=await api.from("singles_matches")
+   .select("id,user_a,user_b,created_at").eq("status","active")
+   .or("user_a.eq."+userId+",user_b.eq."+userId).order("created_at",{ascending:false});
+  if(error){chats=[];currentChat=0;renderChats();return;}
+  const loaded=[];
+  for(const match of (matches||[])){
+   const otherId=match.user_a===userId?match.user_b:match.user_a;
+   const [{data:profile},{data:messages}] = await Promise.all([
+    api.from("singles_member_profiles").select("display_name,city,photo_path").eq("user_id",otherId).maybeSingle(),
+    api.from("singles_messages").select("id,sender_id,body,created_at").eq("match_id",match.id).order("created_at",{ascending:true})
+   ]);
+   if(!profile)continue;
+   const name=profile.display_name||"423.singles member";
+   loaded.push({matchId:match.id,otherUserId:otherId,name,initial:name.trim().charAt(0).toUpperCase()||"4",msgs:(messages||[]).map(m=>({mine:m.sender_id===userId,text:m.body,created_at:m.created_at}))});
+  }
+  chats=loaded;currentChat=Math.min(currentChat,Math.max(0,chats.length-1));renderChats();
+ }
+ window.loadSinglesPrivateChats=loadSinglesPrivateChats;
+ document.querySelector('[data-go="messages"]')?.addEventListener("click",loadSinglesPrivateChats);
+ document.querySelector('[data-phone-nav="messages"]')?.addEventListener("click",loadSinglesPrivateChats);
+ const api=window.supabaseClient||window.singlesSupabase;
+ if(api?.auth?.onAuthStateChange)api.auth.onAuthStateChange((_event,session)=>{if(session)loadSinglesPrivateChats();else{chats=[];currentChat=0;renderChats();}});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadSinglesPrivateChats,{once:true});else loadSinglesPrivateChats();
+})();
+</script>
+
+
+<style id="423-live-safety-events-style">
+#eventGrid .event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#eventGrid .event-actions button,.chat-safety-actions button{border:1px solid var(--line);background:#24172f;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px "DM Sans",sans-serif}
+#eventGrid .event-actions button.primary,.chat-safety-actions button.primary{background:#C21868;border-color:#C21868}
+#chatSafetyActions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+#chatSafetyActions button.danger{border-color:#a44;background:#3b1524}
+#safetyReportForm{display:grid;gap:12px;margin-top:14px}
+#safetyReportForm label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+#safetyReportForm select,#safetyReportForm textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#140f1c;color:white}
+#safetyReportForm textarea{min-height:110px}
+@media(max-width:650px){#eventGrid .event-actions button{flex:1}}
+</style>
+<script id="423-live-events-and-member-safety">
+(function(){
+ 'use strict';
+ const api=()=>window.supabaseClient||window.singlesSupabase||null;
+ const esc=s=>typeof escapeHtml==='function'?escapeHtml(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isEs=()=>document.documentElement.lang==='es';
+ const say=(en,es)=>isEs()?es:en;
+ const toast=s=>{if(typeof window.toast==='function')window.toast(s);else{const el=document.getElementById('toast');if(el)el.textContent=s;}};
+ const when=v=>{const d=new Date(v);return Number.isNaN(d.valueOf())?'':new Intl.DateTimeFormat(isEs()?'es-US':'en-US',{dateStyle:'medium',timeStyle:'short'}).format(d);};
+
+ async function renderLiveEvents(){
+  const host=document.getElementById('eventGrid');if(!host)return;
+  const client=api();
+  if(!client){host.innerHTML='<article class="event"><h3>'+say('Member events','Eventos para miembros')+'</h3><p>'+say('Sign in to see published member events and RSVP.','Inicia sesión para ver eventos publicados y confirmar asistencia.')+'</p></article>';return;}
+  const {data:auth,error:authError}=await client.auth.getUser();
+  if(authError||!auth.user){host.innerHTML='<article class="event"><h3>'+say('Member events','Eventos para miembros')+'</h3><p>'+say('Sign in to see published member events and RSVP.','Inicia sesión para ver eventos publicados y confirmar asistencia.')+'</p></article>';return;}
+  host.innerHTML='<article class="event"><p>'+say('Loading upcoming events…','Cargando próximos eventos…')+'</p></article>';
+  const {data:events,error}=await client.from('singles_events')
+   .select('id,title_en,title_es,description_en,description_es,venue_name,city,starts_at,ends_at')
+   .eq('published',true).gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(24);
+  if(error){host.innerHTML='<article class="event"><p>'+say('Events could not be loaded. Please try again.','No se pudieron cargar los eventos. Inténtalo de nuevo.')+'</p><button class="btn" id="retrySinglesEvents">'+say('Retry','Reintentar')+'</button></article>';document.getElementById('retrySinglesEvents')?.addEventListener('click',renderLiveEvents);return;}
+  if(!events?.length){host.innerHTML='<article class="event"><h3>'+say('New member events are being prepared','Estamos preparando nuevos eventos para miembros')+'</h3><p>'+say('Confirmed dates and locations will appear here when scheduled.','Las fechas y ubicaciones confirmadas aparecerán aquí cuando estén programadas.')+'</p></article>';return;}
+  const {data:rsvps}=await client.from('singles_event_rsvps').select('event_id,status').eq('user_id',auth.user.id);
+  const byId=new Map((rsvps||[]).map(r=>[r.event_id,r.status]));
+  host.innerHTML=events.map(e=>{
+   const status=byId.get(e.id)||'';
+   const title=isEs()?e.title_es:e.title_en,desc=isEs()?e.description_es:e.description_en;
+   return '<article class="event"><div class="event-date">'+esc(when(e.starts_at))+'</div><h3>'+esc(title)+'</h3><div class="small">⌖ '+esc([e.venue_name,e.city].filter(Boolean).join(' · '))+'</div><p>'+esc(desc||'')+'</p><div class="event-foot"><span>'+esc(status?({interested:say('Interested','Me interesa'),going:say('Going','Asistiré'),cancelled:say('Cancelled','Cancelado')}[status]||''):say('Not registered','Sin registro'))+'</span></div><div class="event-actions"><button class="'+(status==='interested'?'primary':'')+'" data-event-rsvp="'+esc(e.id)+'" data-event-status="interested">'+say('Interested','Me interesa')+'</button><button class="'+(status==='going'?'primary':'')+'" data-event-rsvp="'+esc(e.id)+'" data-event-status="going">'+say('I’m going','Voy a asistir')+'</button>'+(status&&status!=='cancelled'?'<button data-event-cancel="'+esc(e.id)+'">'+say('Cancel','Cancelar')+'</button>':'')+'</div></article>';
+  }).join('');
+  host.querySelectorAll('[data-event-rsvp]').forEach(button=>button.addEventListener('click',async()=>{
+   const eventId=button.dataset.eventRsvp,status=button.dataset.eventStatus;button.disabled=true;
+   try{const {error}=await client.from('singles_event_rsvps').upsert({event_id:eventId,user_id:auth.user.id,status},{onConflict:'event_id,user_id'});if(error)throw error;toast(say('Your RSVP was saved.','Tu respuesta quedó guardada.'));await renderLiveEvents();}
+   catch(e){toast(e?.message||say('RSVP could not be saved.','No se pudo guardar tu respuesta.'));button.disabled=false;}
+  }));
+  host.querySelectorAll('[data-event-cancel]').forEach(button=>button.addEventListener('click',async()=>{
+   button.disabled=true;try{const {error}=await client.from('singles_event_rsvps').delete().eq('event_id',button.dataset.eventCancel).eq('user_id',auth.user.id);if(error)throw error;toast(say('Your RSVP was cancelled.','Se canceló tu asistencia.'));await renderLiveEvents();}
+   catch(e){toast(e?.message||say('Could not cancel RSVP.','No se pudo cancelar la asistencia.'));button.disabled=false;}
+  }));
+ }
+ window.renderEvents=renderLiveEvents;
+ document.querySelectorAll('[data-go="events"],[data-phone-nav="events"]').forEach(b=>b.addEventListener('click',renderLiveEvents));
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderLiveEvents,{once:true});else renderLiveEvents();
+
+ function activeChat(){return typeof chats!=='undefined'&&Array.isArray(chats)?chats[typeof currentChat==='undefined'?0:currentChat]:null;}
+ function safetyToolbar(){
+  const chat=activeChat(),title=document.getElementById('chatWith');
+  let bar=document.getElementById('chatSafetyActions');
+  if(!title)return;
+  if(!bar){bar=document.createElement('div');bar.id='chatSafetyActions';bar.className='chat-safety-actions';title.insertAdjacentElement('afterend',bar);}
+  if(!chat?.matchId){bar.innerHTML='';return;}
+  bar.innerHTML='<button type="button" id="refreshSinglesMessages">'+say('Refresh','Actualizar')+'</button><button type="button" id="reportSinglesMember">'+say('Report','Denunciar')+'</button><button type="button" class="danger" id="blockSinglesMember">'+say('Block member','Bloquear miembro')+'</button>';
+  document.getElementById('refreshSinglesMessages')?.addEventListener('click',()=>window.loadSinglesPrivateChats?.());
+  document.getElementById('reportSinglesMember')?.addEventListener('click',()=>openReport(chat));
+  document.getElementById('blockSinglesMember')?.addEventListener('click',()=>blockMember(chat));
+ }
+ const originalRender=window.renderChats;
+ if(typeof originalRender==='function')window.renderChats=function(){originalRender();safetyToolbar();};
+ async function blockMember(chat){
+  const client=api();if(!client)return toast(say('Sign in to manage member safety.','Inicia sesión para gestionar la seguridad.'));
+  if(!window.confirm(say('Block this member? This will close the match and stop future messages.','¿Bloquear a esta persona? Esto cerrará la conexión y detendrá los mensajes.')))return;
+  const button=document.getElementById('blockSinglesMember');if(button)button.disabled=true;
+  try{const {data,error}=await client.rpc('singles_block_member',{target_user_id:chat.otherUserId});if(error)throw error;toast(say('Member blocked. The match has been closed.','Miembro bloqueado. La conexión se ha cerrado.'));await window.loadSinglesPrivateChats?.();}
+  catch(e){toast(e?.message||say('Could not block this member.','No se pudo bloquear a este miembro.'));if(button)button.disabled=false;}
+ }
+ function openReport(chat){
+  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');if(!modal||!content)return;
+  content.innerHTML='<div class="kicker">423.SINGLES · MEMBER SAFETY</div><h3>'+say('Report a member','Denunciar a un miembro')+'</h3><p class="muted">'+say('Reports are private and reviewed by the safety team. Share only relevant details.','Las denuncias son privadas y el equipo de seguridad las revisará. Comparte solo los detalles relevantes.')+'</p><form id="safetyReportForm"><label>'+say('Reason','Motivo')+'<select id="singlesReportReason" required><option value="">'+say('Choose a reason','Elige un motivo')+'</option><option>Harassment or unwanted contact</option><option>Inappropriate content</option><option>Fake or misleading profile</option><option>Threat or safety concern</option><option>Other</option></select></label><label>'+say('Details (optional)','Detalles (opcional)')+'<textarea id="singlesReportDetails" maxlength="4000"></textarea></label><button class="btn primary" type="submit">'+say('Submit report','Enviar denuncia')+'</button></form>';
+  modal.classList.add('show');
+  document.getElementById('safetyReportForm').addEventListener('submit',async e=>{
+   e.preventDefault();const client=api();if(!client)return toast(say('Sign in to submit a report.','Inicia sesión para enviar una denuncia.'));
+   const {data:auth,error:authError}=await client.auth.getUser();if(authError||!auth.user)return toast(say('Sign in to submit a report.','Inicia sesión para enviar una denuncia.'));
+   const reason=document.getElementById('singlesReportReason').value,details=document.getElementById('singlesReportDetails').value.trim();
+   const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;
+   try{const {error}=await client.from('singles_safety_reports').insert({reporter_id:auth.user.id,reported_user_id:chat.otherUserId,match_id:chat.matchId,reason,details:details||null});if(error)throw error;modal.classList.remove('show');toast(say('Report submitted. Thank you for helping keep the community safe.','Denuncia enviada. Gracias por ayudar a mantener segura la comunidad.'));}
+   catch(err){toast(err?.message||say('Report could not be submitted.','No se pudo enviar la denuncia.'));submit.disabled=false;}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safetyToolbar,{once:true});else safetyToolbar();
 })();
 </script>
 
