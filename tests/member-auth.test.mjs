@@ -51,3 +51,11 @@ test("member photos upload only to the private Singles image bucket", () => {
   assert.ok(html.includes('auth.user.id+"/"+crypto.randomUUID()'));
   assert.ok(html.includes('singles-member-photos'));
 });
+
+test("private messaging loads only active mutual matches and persists member messages", () => {
+  assert.match(html, /from\("singles_matches"\)/);
+  assert.match(html, /\.eq\("status","active"\)/);
+  assert.match(html, /from\("singles_messages"\)/);
+  assert.match(html, /match_id:active\.matchId,sender_id:auth\.user\.id,body:v/);
+  assert.match(html, /window\.loadSinglesPrivateChats=loadSinglesPrivateChats/);
+});
