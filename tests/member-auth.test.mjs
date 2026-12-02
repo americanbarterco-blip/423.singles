@@ -174,3 +174,14 @@ test("Claudia explains slang across app surfaces without inferring private inten
   assert.match(edge, /When a member quotes slang, acronyms, or a text and asks what it means/);
   assert.match(edge, /Never infer the sender’s feelings, identity, consent, or intentions from a phrase alone/);
 });
+
+
+test("private member video storage policy honors member blocks in both directions", () => {
+  const migration = readFileSync("supabase/migrations/0006_video_access_respects_blocks.sql", "utf8");
+  assert.match(migration, /drop policy if exists singles_member_videos_read/i);
+  assert.match(migration, /bucket_id = 'singles-member-videos'/);
+  assert.match(migration, /p\.visibility = 'active'/);
+  assert.match(migration, /b\.blocker_id = auth\.uid\(\) and b\.blocked_id = p\.user_id/);
+  assert.match(migration, /b\.blocker_id = p\.user_id and b\.blocked_id = auth\.uid\(\)/);
+  assert.match(migration, /not exists/i);
+});
