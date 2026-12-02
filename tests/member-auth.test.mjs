@@ -81,3 +81,14 @@ test("member block RPC is isolated and cannot be executed anonymously", () => {
   assert.match(safetySql, /revoke all on function public\.singles_block_member\(uuid\) from public, anon/i);
   assert.match(safetySql, /grant execute on function public\.singles_block_member\(uuid\) to authenticated/i);
 });
+
+test("member videos use a separate private Singles bucket with authenticated upload", () => {
+  assert.ok(html.includes('id="memberVideo" type="file" accept="video/mp4,video/webm"'));
+  assert.ok(html.includes('videoFile.size>25*1024*1024'));
+  assert.ok(html.includes('storage.from("singles-member-videos").upload'));
+  assert.match(html, /video_path/);
+  const videoSql = readFileSync("supabase/migrations/0004_member_video_media.sql", "utf8");
+  assert.match(videoSql, /singles-member-videos/);
+  assert.match(videoSql, /26214400/);
+  assert.match(videoSql, /bucket_id='singles-member-videos'/);
+});
