@@ -870,6 +870,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   window.supabaseClient=client;window.singlesSupabase=client;
   return true;
  }
+ addButton();
  $('singlesAuthOpen').addEventListener('click',()=>{if(!authReady()){open();showMessage(t('noClient'));return;}open();if(session)ensureProfile();else setMode('signup');});
  $('singlesAuthClose').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close();});
