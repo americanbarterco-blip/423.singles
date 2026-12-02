@@ -112,3 +112,76 @@ test("live introductions use the authenticated server-side preference discovery 
   assert.match(discoverySql, /revoke all on function public\.singles_discover_members\(integer\) from public, anon/i);
   assert.match(discoverySql, /grant execute on function public\.singles_discover_members\(integer\) to authenticated/i);
 });
+
+
+test("Claudia is exposed as one authenticated app-wide AI service with scoped surfaces", () => {
+  assert.match(html, /window\.askClaudia=async function/);
+  for (const surface of ["coach", "discovery", "profile", "messaging", "dates", "events", "app_help"]) {
+    assert.ok(html.includes("'" + surface + "'"));
+  }
+  assert.match(html, /window\.askClaudia\(message,\{surface:activeSurface\}\)/);
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
+  assert.match(edge, /allowedSurfaces/);
+  assert.match(edge, /surfaceGuidance/);
+  assert.match(edge, /Current app surface:/);
+  assert.match(edge, /return json\(\{ reply: answer, language, surface, saved: true \}\)/);
+  assert.match(edge, /must never send messages, contact members,/);
+  assert.match(edge, /make bookings, spend money/);
+});
+
+test("Claudia app-wide quick actions select scoped assistance and bilingual prompts", () => {
+  assert.match(html, /data-claudia-surface="discovery"/);
+  assert.match(html, /data-claudia-surface="profile"/);
+  assert.match(html, /data-claudia-surface="messaging"/);
+  assert.match(html, /data-claudia-surface="dates"/);
+  assert.match(html, /data-claudia-surface="events"/);
+  assert.match(html, /data-claudia-surface="app_help"/);
+  assert.match(html, /let activeSurface='coach'/);
+  assert.match(html, /window\.askClaudia\(message,\{surface:activeSurface\}\)/);
+  assert.match(html, /data-prompt-es=/);
+});
+
+
+test("423 Language and Signals dictionary is bilingual, searchable, categorized, and Claudia-connected", () => {
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
+  assert.match(html, /id="language-signals"/);
+  assert.match(html, /id="signalsSearch"/);
+  assert.match(html, /id="signalsCategory"/);
+  for (const term of ["Rizz", "Situationship", "Ghosting", "Breadcrumbing", "DTR", "ENM", "FOMO", "IYKYK", "Green flag", "Love bombing"]) assert.ok(html.includes(term));
+  assert.match(html, /data-explain/);
+  assert.match(html, /window\.askClaudia\(prompt,\{surface:'language'\}\)/);
+  assert.match(html, /'language'\]\)/);
+  assert.match(edge, /"language"/);
+  assert.match(edge, /language: "Explain slang, acronyms, tone and possible meanings in context/);
+  assert.match(html, /no phrase tells us what another person feels/i);
+});
+
+
+test("private member videos are signed for eligible active introductions and played only on member action", () => {
+  assert.match(html, /id="dialMemberVideoPlay"/);
+  assert.match(html, /from\('singles_member_profiles'\)\.select\('user_id,video_path'\)\.in\('user_id',profileIds\)/);
+  assert.match(html, /from\('singles-member-videos'\)\.createSignedUrl\(videoPath,300\)/);
+  assert.match(html, /video_url:videoUrl/);
+  assert.match(html, /video\.controls=true/);
+  assert.match(html, /video\.playsInline=true/);
+  assert.match(html, /video\.play\(\)\.catch/);
+  assert.match(html, /videoButton\.hidden=!m\.video_url/);
+});
+
+
+test("Claudia explains slang across app surfaces without inferring private intent", () => {
+  const edge = readFileSync("supabase/functions/claudia-chat/index.ts", "utf8");
+  assert.match(edge, /When a member quotes slang, acronyms, or a text and asks what it means/);
+  assert.match(edge, /Never infer the sender’s feelings, identity, consent, or intentions from a phrase alone/);
+});
+
+
+test("private member video storage policy honors member blocks in both directions", () => {
+  const migration = readFileSync("supabase/migrations/0006_video_access_respects_blocks.sql", "utf8");
+  assert.match(migration, /drop policy if exists singles_member_videos_read/i);
+  assert.match(migration, /bucket_id = 'singles-member-videos'/);
+  assert.match(migration, /p\.visibility = 'active'/);
+  assert.match(migration, /b\.blocker_id = auth\.uid\(\) and b\.blocked_id = p\.user_id/);
+  assert.match(migration, /b\.blocker_id = p\.user_id and b\.blocked_id = auth\.uid\(\)/);
+  assert.match(migration, /not exists/i);
+});
