@@ -71,5 +71,5 @@ test("published member events load from Singles and RSVP changes persist per mem
 test("member reporting and blocking are authenticated Singles-only safety actions", () => {
   assert.match(html, /from\('singles_safety_reports'\)\.insert/);
   assert.match(html, /rpc\('singles_block_member'/);
-  assert.match(html, /from\('singles_member_blocks'/) === false; // direct browser writes are intentionally avoided
+  assert.doesNotMatch(html, /from\(['"]singles_member_blocks['"]\)\.insert/); // blocking is RPC-only
 });
