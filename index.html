@@ -205,7 +205,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #20CFE0;outline-offset:3p
 @media(max-width:620px){.reference-phone{width:min(94vw,390px)}.handset-shell{padding:7px;border-radius:39px}.handset-screen{border-radius:31px;padding:11px 10px 8px;gap:6px}.handset-status{height:13px;flex-basis:13px}.handset-appbar{height:33px;flex-basis:33px}.phone-keypad{height:112px;flex-basis:112px;gap:4px}.phone-bottom-nav{height:35px;flex-basis:35px}.phone-match-actions{height:52px;flex-basis:52px}.member-display-copy h2{font-size:20px}}
 @media(max-height:740px) and (max-width:850px){.reference-phone{width:min(84vw,340px)}}
 </style>
-</head>
+<style id="423-claudia-app-wide-shortcuts">.claudia-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:8px 13px;border-top:1px solid #68405f55}.claudia-shortcuts button{border:1px solid #68405f;background:#351b49;color:#fff8fc;border-radius:18px;padding:7px 10px;font-size:11px}.claudia-shortcuts button.active{border-color:#20CFE0;background:#C2186844}.claudia-shortcuts button:focus-visible{outline:2px solid #20CFE0;outline-offset:2px}</style></head>
 <body>
 <header class="topbar"><div class="shell nav">
  <div class="brand">423 <b>SINGLES</b><small>CONNECTIONS WITHOUT LIMITS</small></div>
@@ -478,7 +478,14 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 <button class="claudia-launch" id="claudiaLaunch" aria-expanded="false" aria-controls="claudiaPanel"><span class="cl-dot"></span> Claudia Green <span>✦</span></button>
-<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small id="claudiaServiceStatus">AI DATING COACH · SIGN-IN REQUIRED</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
+<aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small id="claudiaServiceStatus">AI DATING COACH · SIGN-IN REQUIRED</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><div class="claudia-shortcuts" aria-label="Claudia quick help">
+<button type="button" data-claudia-surface="discovery" data-prompt-en="Help me understand my compatibility and discovery preferences." data-prompt-es="Ayúdame a entender mi compatibilidad y mis preferencias de búsqueda." data-en="Matches" data-es="Compatibilidad">Matches</button>
+<button type="button" data-claudia-surface="profile" data-prompt-en="Help me improve my dating profile." data-prompt-es="Ayúdame a mejorar mi perfil de citas." data-en="My profile" data-es="Mi perfil">My profile</button>
+<button type="button" data-claudia-surface="messaging" data-prompt-en="Help me write a thoughtful, respectful message." data-prompt-es="Ayúdame a escribir un mensaje considerado y respetuoso." data-en="Messages" data-es="Mensajes">Messages</button>
+<button type="button" data-claudia-surface="dates" data-prompt-en="Help me plan a safe, enjoyable date." data-prompt-es="Ayúdame a planear una cita segura y agradable." data-en="Date ideas" data-es="Ideas para citas">Date ideas</button>
+<button type="button" data-claudia-surface="events" data-prompt-en="Help me find the right member events and plan to attend." data-prompt-es="Ayúdame a encontrar eventos para miembros y planear mi asistencia." data-en="Events" data-es="Eventos">Events</button>
+<button type="button" data-claudia-surface="app_help" data-prompt-en="Show me how to use 423.singles." data-prompt-es="Muéstrame cómo usar 423.singles." data-en="App help" data-es="Ayuda de la app">App help</button>
+</div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
 <script id="423-claudia-app-wide-api">
 (()=> {
  const allowed=new Set(['coach','discovery','profile','messaging','dates','events','app_help']);
@@ -504,6 +511,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  form=document.getElementById('claudiaForm'),input=document.getElementById('claudiaInput'),
  status=document.getElementById('claudiaServiceStatus');
  const lang=()=>document.documentElement.lang==='es'?'es':'en';
+ let activeSurface='coach';
  const copy={
   en:{ready:'AI COACH · PRIVATE CHAT',need:'SIGN IN TO CHAT',config:'Claudia is ready to connect once your 423.singles account is signed in and the private coaching service is configured.',noClient:'Private AI chat is not connected yet. Sign in to your 423.singles account after the app backend is activated.',busy:'Claudia is thinking…',error:'Claudia could not reply just now. Please try again.',send:'Send'},
   es:{ready:'ASESORA IA · CHAT PRIVADO',need:'INICIA SESIÓN PARA CHATEAR',config:'Claudia estará lista cuando inicies sesión en tu cuenta de 423.singles y el servicio privado de asesoría esté configurado.',noClient:'El chat privado con IA aún no está conectado. Inicia sesión cuando se active el backend de 423.singles.',busy:'Claudia está pensando…',error:'Claudia no pudo responder en este momento. Inténtalo de nuevo.',send:'Enviar'}
@@ -513,6 +521,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
  const bubble=(text,mine=false)=>{const el=document.createElement('div');el.className='claudia-bubble'+(mine?' user':'');el.textContent=text;msgs.append(el);msgs.scrollTop=msgs.scrollHeight;return el;};
  const client=()=>window.supabaseClient||window.singlesSupabase||null;
  function updateStatus(){const c=client();if(status)status.textContent=c?copy[lang()].ready:copy[lang()].need;}
+ document.querySelectorAll('[data-claudia-surface]').forEach(button=>button.addEventListener('click',()=>{activeSurface=button.dataset.claudiaSurface||'coach';document.querySelectorAll('[data-claudia-surface]').forEach(item=>item.classList.toggle('active',item===button));input.value=button.dataset['prompt'+(lang()==='es'?'Es':'En')]||'';input.focus();}));
  launch.addEventListener('click',()=>panel.classList.contains('open')?shut():open());
  close.addEventListener('click',shut);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -527,7 +536,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const pending=bubble(copy[lang()].busy);
   const button=form.querySelector('button');if(button)button.disabled=true;
   try{
-   const data=await window.askClaudia(message,{surface:'coach'});
+   const data=await window.askClaudia(message,{surface:activeSurface});
    pending.remove();
    if(!data||!data.reply)throw new Error('Empty Claudia response');
    bubble(data.reply);
