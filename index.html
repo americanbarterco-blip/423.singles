@@ -479,6 +479,24 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 </script>
 <button class="claudia-launch" id="claudiaLaunch" aria-expanded="false" aria-controls="claudiaPanel"><span class="cl-dot"></span> Claudia Green <span>✦</span></button>
 <aside class="claudia-panel" id="claudiaPanel" role="dialog" aria-label="Claudia Green dating coach"><div class="claudia-head"><div class="claudia-avatar"><img src="assets/423-phone.webp" alt="Claudia Green portrait"></div><div><strong>Claudia Green</strong><small id="claudiaServiceStatus">AI DATING COACH · SIGN-IN REQUIRED</small></div><button class="claudia-close" id="claudiaClose" aria-label="Close">×</button></div><div class="claudia-messages" id="claudiaMessages"><div class="claudia-bubble" id="claudiaWelcome" data-en="Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?" data-es="Hola, soy Claudia. Estoy aquí para ayudarte a crear conexiones significativas, sentirte con confianza y planear una cita maravillosa. ¿En qué te gustaría que te ayude hoy?">Hi, I'm Claudia. I'm here to help you make thoughtful connections, feel confident, and plan a wonderful date. What would you like help with today?</div></div><form class="claudia-compose" id="claudiaForm"><input id="claudiaInput" autocomplete="off" placeholder="Ask Claudia anything…" data-placeholder-en="Ask Claudia anything…" data-placeholder-es="Pregúntale lo que quieras a Claudia…" aria-label="Message Claudia"><button type="submit">Send</button></form></aside>
+<script id="423-claudia-app-wide-api">
+(()=> {
+ const allowed=new Set(['coach','discovery','profile','messaging','dates','events','app_help']);
+ window.askClaudia=async function(message,options={}){
+  const api=window.supabaseClient||window.singlesSupabase;
+  if(!api||!api.functions||typeof api.functions.invoke!=='function')throw new Error('Sign in to use Claudia privately.');
+  const text=typeof message==='string'?message.trim():'';
+  if(!text||text.length>1200)throw new Error('Claudia messages must be between 1 and 1200 characters.');
+  const requested=options&&typeof options.surface==='string'?options.surface:'coach';
+  const surface=allowed.has(requested)?requested:'coach';
+  const language=document.documentElement.lang==='es'?'es':'en';
+  const {data,error}=await api.functions.invoke('claudia-chat',{body:{message:text,language,surface}});
+  if(error)throw error;
+  if(!data||typeof data.reply!=='string'||!data.reply.trim())throw new Error('Claudia returned an empty response.');
+  return data;
+ };
+})();
+</script>
 <script id="423-claudia-live-chat">
 (()=> {
  const panel=document.getElementById('claudiaPanel'),launch=document.getElementById('claudiaLaunch'),
@@ -509,7 +527,7 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
   const pending=bubble(copy[lang()].busy);
   const button=form.querySelector('button');if(button)button.disabled=true;
   try{
-   const {data,error}=await api.functions.invoke('claudia-chat',{body:{message,language:lang()}});
+   const data=await window.askClaudia(message,{surface:'coach'});
    pending.remove();
    if(error)throw error;
    if(!data||!data.reply)throw new Error('Empty Claudia response');
