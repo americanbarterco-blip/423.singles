@@ -37,3 +37,11 @@ test("Claudia receives the authenticated shared browser client", () => {
   assert.match(html, /window\.singlesSupabase=client/);
   assert.match(html, /functions\.invoke\('claudia-chat'/);
 });
+
+test("phone answer and decline controls call the authenticated matching RPC", () => {
+  assert.match(html, /singles_record_interest/);
+  assert.match(html, /target_user_id:m\.user_id,choice:'yes'/);
+  assert.match(html, /target_user_id:m\.user_id,choice:'no'/);
+  assert.match(html, /singles-member-photos/);
+  assert.match(html, /createSignedUrl\(p\.photo_path,1800\)/);
+});
