@@ -125,7 +125,7 @@ test("Claudia is exposed as one authenticated app-wide AI service with scoped su
   assert.match(edge, /surfaceGuidance/);
   assert.match(edge, /Current app surface:/);
   assert.match(edge, /return json\(\{ reply: answer, language, surface, saved: true \}\)/);
-  assert.match(edge, /must never send messages, contact members,[\\s\\S]*make bookings, spend money/);
+  assert.match(edge, /must never send messages, contact members,/);\n  assert.match(edge, /make bookings, spend money/);
 });
 
 test("Claudia app-wide quick actions select scoped assistance and bilingual prompts", () => {
