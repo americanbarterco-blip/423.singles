@@ -23,8 +23,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-export default {
-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+const authenticatedHandler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
     const apiKey = Deno.env.get("OPENAI_API_KEY");
     if (!apiKey) return json({ error: "Claudia's AI service is not configured yet." }, 503);
@@ -39,6 +38,16 @@ export default {
     }
     const userId = ctx.userClaims?.sub;
     if (!userId) return json({ error: "Sign in to chat privately with Claudia." }, 401);
+
+    // Basic per-member throttle: 20 stored turns (10 exchanges) per rolling minute.
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { count: recentCount, error: rateError } = await ctx.supabase
+      .from("claudia_chat_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", since);
+    if (rateError) return json({ error: "Could not verify your coaching rate limit." }, 500);
+    if ((recentCount || 0) >= 20) return json({ error: "Please pause for a moment before sending another message." }, 429);
 
     // RLS scopes this history to the authenticated member only.
     const { data: history, error: historyError } = await ctx.supabase
@@ -90,5 +99,20 @@ export default {
       return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
     }
     return json({ reply: answer, language, saved: true });
-  }),
+  });
+
+export default {
+  fetch: async (req: Request) => {
+    const corsHeaders = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
+      "access-control-max-age": "86400",
+    };
+    if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+    const response = await authenticatedHandler(req);
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(corsHeaders)) headers.set(key, value);
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  },
 };
