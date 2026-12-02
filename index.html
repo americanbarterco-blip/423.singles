@@ -993,4 +993,98 @@ window.addEventListener('load',()=>{update();document.querySelectorAll('[data-en
 })();
 </script>
 
+
+<style id="423-live-safety-events-style">
+#eventGrid .event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#eventGrid .event-actions button,.chat-safety-actions button{border:1px solid var(--line);background:#24172f;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px "DM Sans",sans-serif}
+#eventGrid .event-actions button.primary,.chat-safety-actions button.primary{background:#C21868;border-color:#C21868}
+#chatSafetyActions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+#chatSafetyActions button.danger{border-color:#a44;background:#3b1524}
+#safetyReportForm{display:grid;gap:12px;margin-top:14px}
+#safetyReportForm label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+#safetyReportForm select,#safetyReportForm textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#140f1c;color:white}
+#safetyReportForm textarea{min-height:110px}
+@media(max-width:650px){#eventGrid .event-actions button{flex:1}}
+</style>
+<script id="423-live-events-and-member-safety">
+(function(){
+ 'use strict';
+ const api=()=>window.supabaseClient||window.singlesSupabase||null;
+ const esc=s=>typeof escapeHtml==='function'?escapeHtml(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isEs=()=>document.documentElement.lang==='es';
+ const say=(en,es)=>isEs()?es:en;
+ const toast=s=>{if(typeof window.toast==='function')window.toast(s);else{const el=document.getElementById('toast');if(el)el.textContent=s;}};
+ const when=v=>{const d=new Date(v);return Number.isNaN(d.valueOf())?'':new Intl.DateTimeFormat(isEs()?'es-US':'en-US',{dateStyle:'medium',timeStyle:'short'}).format(d);};
+
+ async function renderLiveEvents(){
+  const host=document.getElementById('eventGrid');if(!host)return;
+  const client=api();
+  if(!client){host.innerHTML='<article class="event"><h3>'+say('Member events','Eventos para miembros')+'</h3><p>'+say('Sign in to see published member events and RSVP.','Inicia sesión para ver eventos publicados y confirmar asistencia.')+'</p></article>';return;}
+  const {data:auth,error:authError}=await client.auth.getUser();
+  if(authError||!auth.user){host.innerHTML='<article class="event"><h3>'+say('Member events','Eventos para miembros')+'</h3><p>'+say('Sign in to see published member events and RSVP.','Inicia sesión para ver eventos publicados y confirmar asistencia.')+'</p></article>';return;}
+  host.innerHTML='<article class="event"><p>'+say('Loading upcoming events…','Cargando próximos eventos…')+'</p></article>';
+  const {data:events,error}=await client.from('singles_events')
+   .select('id,title_en,title_es,description_en,description_es,venue_name,city,starts_at,ends_at')
+   .eq('published',true).gte('starts_at',new Date().toISOString()).order('starts_at',{ascending:true}).limit(24);
+  if(error){host.innerHTML='<article class="event"><p>'+say('Events could not be loaded. Please try again.','No se pudieron cargar los eventos. Inténtalo de nuevo.')+'</p><button class="btn" id="retrySinglesEvents">'+say('Retry','Reintentar')+'</button></article>';document.getElementById('retrySinglesEvents')?.addEventListener('click',renderLiveEvents);return;}
+  if(!events?.length){host.innerHTML='<article class="event"><h3>'+say('New member events are being prepared','Estamos preparando nuevos eventos para miembros')+'</h3><p>'+say('Confirmed dates and locations will appear here when scheduled.','Las fechas y ubicaciones confirmadas aparecerán aquí cuando estén programadas.')+'</p></article>';return;}
+  const {data:rsvps}=await client.from('singles_event_rsvps').select('event_id,status').eq('user_id',auth.user.id);
+  const byId=new Map((rsvps||[]).map(r=>[r.event_id,r.status]));
+  host.innerHTML=events.map(e=>{
+   const status=byId.get(e.id)||'';
+   const title=isEs()?e.title_es:e.title_en,desc=isEs()?e.description_es:e.description_en;
+   return '<article class="event"><div class="event-date">'+esc(when(e.starts_at))+'</div><h3>'+esc(title)+'</h3><div class="small">⌖ '+esc([e.venue_name,e.city].filter(Boolean).join(' · '))+'</div><p>'+esc(desc||'')+'</p><div class="event-foot"><span>'+esc(status?({interested:say('Interested','Me interesa'),going:say('Going','Asistiré'),cancelled:say('Cancelled','Cancelado')}[status]||''):say('Not registered','Sin registro'))+'</span></div><div class="event-actions"><button class="'+(status==='interested'?'primary':'')+'" data-event-rsvp="'+esc(e.id)+'" data-event-status="interested">'+say('Interested','Me interesa')+'</button><button class="'+(status==='going'?'primary':'')+'" data-event-rsvp="'+esc(e.id)+'" data-event-status="going">'+say('I’m going','Voy a asistir')+'</button>'+(status&&status!=='cancelled'?'<button data-event-cancel="'+esc(e.id)+'">'+say('Cancel','Cancelar')+'</button>':'')+'</div></article>';
+  }).join('');
+  host.querySelectorAll('[data-event-rsvp]').forEach(button=>button.addEventListener('click',async()=>{
+   const eventId=button.dataset.eventRsvp,status=button.dataset.eventStatus;button.disabled=true;
+   try{const {error}=await client.from('singles_event_rsvps').upsert({event_id:eventId,user_id:auth.user.id,status},{onConflict:'event_id,user_id'});if(error)throw error;toast(say('Your RSVP was saved.','Tu respuesta quedó guardada.'));await renderLiveEvents();}
+   catch(e){toast(e?.message||say('RSVP could not be saved.','No se pudo guardar tu respuesta.'));button.disabled=false;}
+  }));
+  host.querySelectorAll('[data-event-cancel]').forEach(button=>button.addEventListener('click',async()=>{
+   button.disabled=true;try{const {error}=await client.from('singles_event_rsvps').delete().eq('event_id',button.dataset.eventCancel).eq('user_id',auth.user.id);if(error)throw error;toast(say('Your RSVP was cancelled.','Se canceló tu asistencia.'));await renderLiveEvents();}
+   catch(e){toast(e?.message||say('Could not cancel RSVP.','No se pudo cancelar la asistencia.'));button.disabled=false;}
+  }));
+ }
+ window.renderEvents=renderLiveEvents;
+ document.querySelectorAll('[data-go="events"],[data-phone-nav="events"]').forEach(b=>b.addEventListener('click',renderLiveEvents));
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderLiveEvents,{once:true});else renderLiveEvents();
+
+ function activeChat(){return Array.isArray(window.chats)?window.chats[window.currentChat||0]:null;}
+ function safetyToolbar(){
+  const chat=activeChat(),title=document.getElementById('chatWith');
+  let bar=document.getElementById('chatSafetyActions');
+  if(!title)return;
+  if(!bar){bar=document.createElement('div');bar.id='chatSafetyActions';bar.className='chat-safety-actions';title.insertAdjacentElement('afterend',bar);}
+  if(!chat?.matchId){bar.innerHTML='';return;}
+  bar.innerHTML='<button type="button" id="refreshSinglesMessages">'+say('Refresh','Actualizar')+'</button><button type="button" id="reportSinglesMember">'+say('Report','Denunciar')+'</button><button type="button" class="danger" id="blockSinglesMember">'+say('Block member','Bloquear miembro')+'</button>';
+  document.getElementById('refreshSinglesMessages')?.addEventListener('click',()=>window.loadSinglesPrivateChats?.());
+  document.getElementById('reportSinglesMember')?.addEventListener('click',()=>openReport(chat));
+  document.getElementById('blockSinglesMember')?.addEventListener('click',()=>blockMember(chat));
+ }
+ const originalRender=window.renderChats;
+ if(typeof originalRender==='function')window.renderChats=function(){originalRender();safetyToolbar();};
+ async function blockMember(chat){
+  const client=api();if(!client)return toast(say('Sign in to manage member safety.','Inicia sesión para gestionar la seguridad.'));
+  if(!window.confirm(say('Block this member? This will close the match and stop future messages.','¿Bloquear a esta persona? Esto cerrará la conexión y detendrá los mensajes.')))return;
+  const button=document.getElementById('blockSinglesMember');if(button)button.disabled=true;
+  try{const {data,error}=await client.rpc('singles_block_member',{target_user_id:chat.otherUserId});if(error)throw error;toast(say('Member blocked. The match has been closed.','Miembro bloqueado. La conexión se ha cerrado.'));await window.loadSinglesPrivateChats?.();}
+  catch(e){toast(e?.message||say('Could not block this member.','No se pudo bloquear a este miembro.'));if(button)button.disabled=false;}
+ }
+ function openReport(chat){
+  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');if(!modal||!content)return;
+  content.innerHTML='<div class="kicker">423.SINGLES · MEMBER SAFETY</div><h3>'+say('Report a member','Denunciar a un miembro')+'</h3><p class="muted">'+say('Reports are private and reviewed by the safety team. Share only relevant details.','Las denuncias son privadas y el equipo de seguridad las revisará. Comparte solo los detalles relevantes.')+'</p><form id="safetyReportForm"><label>'+say('Reason','Motivo')+'<select id="singlesReportReason" required><option value="">'+say('Choose a reason','Elige un motivo')+'</option><option>Harassment or unwanted contact</option><option>Inappropriate content</option><option>Fake or misleading profile</option><option>Threat or safety concern</option><option>Other</option></select></label><label>'+say('Details (optional)','Detalles (opcional)')+'<textarea id="singlesReportDetails" maxlength="4000"></textarea></label><button class="btn primary" type="submit">'+say('Submit report','Enviar denuncia')+'</button></form>';
+  modal.classList.add('show');
+  document.getElementById('safetyReportForm').addEventListener('submit',async e=>{
+   e.preventDefault();const client=api();if(!client)return toast(say('Sign in to submit a report.','Inicia sesión para enviar una denuncia.'));
+   const {data:auth,error:authError}=await client.auth.getUser();if(authError||!auth.user)return toast(say('Sign in to submit a report.','Inicia sesión para enviar una denuncia.'));
+   const reason=document.getElementById('singlesReportReason').value,details=document.getElementById('singlesReportDetails').value.trim();
+   const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;
+   try{const {error}=await client.from('singles_safety_reports').insert({reporter_id:auth.user.id,reported_user_id:chat.otherUserId,match_id:chat.matchId,reason,details:details||null});if(error)throw error;modal.classList.remove('show');toast(say('Report submitted. Thank you for helping keep the community safe.','Denuncia enviada. Gracias por ayudar a mantener segura la comunidad.'));}
+   catch(err){toast(err?.message||say('Report could not be submitted.','No se pudo enviar la denuncia.'));submit.disabled=false;}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safetyToolbar,{once:true});else safetyToolbar();
+})();
+</script>
+
 </body></html>
