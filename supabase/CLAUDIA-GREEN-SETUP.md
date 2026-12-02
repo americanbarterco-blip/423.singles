@@ -1,42 +1,42 @@
 # Claudia Green — 423.singles integration
 
-This implementation adapts the **conversational and voice-agent foundations** documented in the supplied
-423.news source ZIP. It does not copy newsroom research, publishing, scanner, traffic, admin, or site-management
-tools. The 423.news project and its credentials/data remain separate and are not used by this integration.
+This integration uses the existing Supabase project currently labeled **423.rent**, which also powers 423.news. Dating data is kept separate through dedicated `singles_`-prefixed tables, policies, storage bucket, and functions. It does not read or write newsroom or rental tables.
 
-## What this change adds
+## Database
 
-- Authenticated, member-scoped AI chat through the Supabase Edge Function `claudia-chat`.
-- Persistent private conversation history in `public.claudia_chat_messages`, protected by RLS.
+The migrations are adapted for a shared project:
+
+1. `0001_core_schema.sql` creates `singles_member_profiles`, `singles_member_preferences`, `singles_matches`, `singles_messages`, `singles_events`, and related tables. All dating functions are prefixed `singles_`.
+2. `0002_claudia_chat.sql` creates `singles_claudia_chat_messages`, with RLS and direct browser inserts revoked.
+3. The free-tier subscription trigger runs only when a `singles_member_profiles` row is created. It does not run for every account signup across the shared Auth project.
+4. Member photos use a private `singles-member-photos` bucket and storage policies scoped to that bucket.
+
+The database migration has been applied to the shared project. The original unprefixed schema was not applied. RLS and table grants were tightened after deployment.
+
+## Claudia chat
+
+- Authenticated, member-scoped AI chat through the Edge Function `claudia-chat`.
+- Persistent private conversation history in `public.singles_claudia_chat_messages`.
 - English and Spanish response selection.
-- Dating-coach policy for compatibility reflection, profile help, messaging, date ideas, follow-ups, and mediation.
-- Explicit restrictions: Claudia drafts and advises; she does not send messages, contact people, book, or spend money.
-- Browser UI calls the authenticated function when a Supabase client is supplied by the app.
+- Dating-coach support for compatibility reflection, profile help, messaging, date ideas, follow-ups, and mediation.
+- The function reads history for the signed-in member only; the server-side service client inserts messages.
+- Direct browser INSERT access to chat history is revoked.
 
-## Required separate 423.singles setup
+## Activation still required
 
-1. Provision a **dedicated** Supabase project for 423.singles. Do not point this at 423.rent or 423.news.
-2. Apply migrations in order: `0001_core_schema.sql`, then `0002_claudia_chat.sql`.
-3. Deploy `supabase/functions/claudia-chat` to that project.
-4. Set the Edge Function secrets:
-   - `OPENAI_API_KEY` — provider key, server-side secret only.
-   - `CLAUDIA_AI_MODEL` — optional; defaults to `gpt-4.1-mini`.
-   - `CLAUDIA_AI_BASE_URL` — optional OpenAI-compatible endpoint; defaults to OpenAI.
-5. Complete and test the 423.singles sign-up/sign-in UI. The current static preview does **not** yet provide live Supabase Auth screens; this PR only connects the coach panel to a client once one exists.
-6. Configure the authenticated Supabase client as `window.supabaseClient` and provide the project's URL and publishable key through the app's normal configuration. Never put the provider key or Supabase secret key in browser code.
-7. Disclose that coaching messages are sent to the configured AI provider for inference, and obtain the required user consent before enabling chat.
-8. Test sign-up/sign-in, private chat, history isolation across two test accounts, Spanish, sign-out, and account deletion before launch.
+1. Set the Edge Function secret `OPENAI_API_KEY` in Supabase's encrypted function secrets. Never paste it into chat or browser code.
+2. Optional: `CLAUDIA_AI_MODEL` (defaults to `gpt-4.1-mini`) and `CLAUDIA_AI_BASE_URL`.
+3. Deploy the `claudia-chat` Edge Function after the secret is configured.
+4. Complete the 423.singles browser Supabase client and sign-up/sign-in UI. The current static preview does not yet initialize Auth.
+5. Test two independent accounts for chat-history isolation, RLS, English/Spanish, sign-out, and account deletion.
 
-The Edge Function requires a valid signed-in user JWT. Anonymous visitors see a sign-in/configuration message, not an insecure public AI endpoint.
+## Separation and autonomy
 
-## Voice and autonomy roadmap
-
-The supplied 423.news ZIP describes a separate LiveKit Cloud agent and a Cloudflare token Worker, with credentials stored as encrypted secrets. That pattern is the basis for a future **423.singles-specific** voice agent; it is not copied or pointed at the 423.news LiveKit room, Worker, or secrets.
-
-Voice activation still requires a separate LiveKit project/agent, a 423.singles token service, provider configuration, microphone permission, and end-to-end tests. No newsroom tools or cross-project memory are included.
-
-Claudia is not an unrestricted autonomous actor. Safe coaching and private conversation are automatic. Sending a message, booking a venue, spending money, changing account settings, or contacting another member always requires the member's explicit confirmation and an authorized integration. Production, billing, authentication, RLS, and infrastructure changes require owner approval.
+- Do not use newsroom `claudia_memories`, workspace conversations, story leads, newsroom credentials, or rental tables for dating.
+- The shared Supabase Auth service means authentication identities are hosted in one project, but dating profile, preferences, matches, messages, subscriptions, and coach history are isolated behind their own tables and RLS. A separate Supabase project would be required for complete infrastructure-level identity isolation.
+- Claudia can coach and draft. She does not send messages, contact members, book venues, or spend money.
+- Voice remains a separate 423.singles LiveKit/token-service integration; no 423.news voice credentials or rooms are reused.
 
 ## Current status
 
-Code is staged for review only. The migration has not been applied, the Edge Function has not been deployed, and no AI or voice credentials have been configured. This branch does not change production.
+The dating schema and private chat-history table are now present in the shared Supabase project. The Edge Function is not yet deployed, no AI provider secret is configured, and browser authentication is not yet implemented. This is not yet a live, fully functional dating service.
