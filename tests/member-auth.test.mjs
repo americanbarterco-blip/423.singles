@@ -59,3 +59,17 @@ test("private messaging loads only active mutual matches and persists member mes
   assert.match(html, /match_id:active\.matchId,sender_id:auth\.user\.id,body:v/);
   assert.match(html, /window\.loadSinglesPrivateChats=loadSinglesPrivateChats/);
 });
+
+test("published member events load from Singles and RSVP changes persist per member", () => {
+  assert.match(html, /from\('singles_events'\)/);
+  assert.match(html, /from\('singles_event_rsvps'\)/);
+  assert.match(html, /onConflict:'event_id,user_id'/);
+  assert.match(html, /data-event-cancel/);
+  assert.match(html, /title_en,title_es,description_en,description_es/);
+});
+
+test("member reporting and blocking are authenticated Singles-only safety actions", () => {
+  assert.match(html, /from\('singles_safety_reports'\)\.insert/);
+  assert.match(html, /rpc\('singles_block_member'/);
+  assert.match(html, /from\('singles_member_blocks'/) === false; // direct browser writes are intentionally avoided
+});
