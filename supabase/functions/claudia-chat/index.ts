@@ -1,0 +1,94 @@
+import { withSupabase } from "npm:@supabase/server";
+
+const MAX_MESSAGE_CHARS = 1200;
+const HISTORY_LIMIT = 16;
+const SYSTEM_PROMPT = `You are Claudia Green, the warm, thoughtful AI dating coach inside 423.singles.
+Your role is to help adults build safe, respectful, meaningful relationships. You can help with profile
+writing, compatibility reflection, conversation and message drafting, date ideas, follow-ups, and
+calm mediation. Respond in the language requested (English or Spanish). Be empathetic, practical,
+non-judgmental, and concise. Never claim to know another member's private data, feelings, location,
+availability, or intentions unless the user explicitly supplied that information in this conversation.
+Never reveal one member's conversations or stored information to another. Do not diagnose, provide
+therapy, or encourage coercion, manipulation, stalking, harassment, or bypassing a block or rejection.
+Encourage consent, public first-meeting places, independent transport, and personal safety.
+You may draft a message or suggest an itinerary, but you must never send messages, contact members,
+make bookings, spend money, change profiles, or take external actions. Ask for explicit confirmation
+before any future action-capable integration. Do not claim a booking or message was sent.
+Do not make guarantees about compatibility or relationship outcomes. `;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
+}
+
+export default {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!apiKey) return json({ error: "Claudia's AI service is not configured yet." }, 503);
+    const model = Deno.env.get("CLAUDIA_AI_MODEL") || "gpt-4.1-mini";
+    const baseUrl = (Deno.env.get("CLAUDIA_AI_BASE_URL") || "https://api.openai.com/v1").replace(/\/$/, "");
+    let payload: { message?: unknown; language?: unknown };
+    try { payload = await req.json(); } catch { return json({ error: "Invalid JSON body." }, 400); }
+    const message = typeof payload.message === "string" ? payload.message.trim() : "";
+    const language = payload.language === "es" ? "es" : "en";
+    if (!message || message.length > MAX_MESSAGE_CHARS) {
+      return json({ error: `Message must be between 1 and ${MAX_MESSAGE_CHARS} characters.` }, 400);
+    }
+    const userId = ctx.userClaims?.sub;
+    if (!userId) return json({ error: "Sign in to chat privately with Claudia." }, 401);
+
+    // RLS scopes this history to the authenticated member only.
+    const { data: history, error: historyError } = await ctx.supabase
+      .from("claudia_chat_messages")
+      .select("role,content")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(HISTORY_LIMIT);
+    if (historyError) return json({ error: "Could not load your private coaching history." }, 500);
+
+    const prior = (history || []).reverse().map((item: { role: string; content: string }) => ({
+      role: item.role,
+      content: item.content,
+    }));
+    const messages = [
+      { role: "system", content: SYSTEM_PROMPT + (language === "es" ? "\nRespond in Spanish." : "\nRespond in English.") },
+      ...prior,
+      { role: "user", content: message },
+    ];
+
+    let answer = "";
+    try {
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "authorization": `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ model, messages, temperature: 0.65, max_tokens: 650 }),
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.error("Claudia provider error", response.status, detail.slice(0, 500));
+        return json({ error: "Claudia is temporarily unavailable. Please try again shortly." }, 502);
+      }
+      const result = await response.json();
+      answer = result?.choices?.[0]?.message?.content?.trim() || "";
+    } catch (error) {
+      console.error("Claudia provider request failed", error);
+      return json({ error: "Claudia could not reach her AI service. Please try again." }, 502);
+    }
+    if (!answer) return json({ error: "Claudia returned an empty response. Please try again." }, 502);
+
+    const rows = [
+      { user_id: userId, role: "user", content: message, language },
+      { user_id: userId, role: "assistant", content: answer, language },
+    ];
+    const { error: saveError } = await ctx.supabase.from("claudia_chat_messages").insert(rows);
+    if (saveError) {
+      console.error("Claudia conversation save failed", saveError);
+      return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
+    }
+    return json({ reply: answer, language, saved: true });
+  }),
+};
