@@ -214,7 +214,13 @@ revoke all on public.singles_member_profiles, public.singles_member_preferences,
   public.singles_messages, public.singles_events, public.singles_event_rsvps,
   public.singles_safety_reports, public.singles_member_subscriptions from anon;
 
-grant select, insert, update on public.singles_member_profiles to authenticated;
+grant insert, update on public.singles_member_profiles to authenticated;
+revoke select on public.singles_member_profiles from authenticated, anon;
+grant select (
+  user_id, display_name, city, area_code, gender_identity, orientation,
+  relationship_goal, relationship_structure, headline, bio, languages,
+  interests, category_answers, photo_path, visibility, created_at, updated_at
+) on public.singles_member_profiles to authenticated;
 grant select, insert, update, delete on public.singles_member_preferences to authenticated;
 grant select, insert, delete on public.singles_member_blocks to authenticated;
 grant select, insert, update on public.singles_interest_decisions to authenticated;
