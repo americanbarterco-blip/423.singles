@@ -8,7 +8,7 @@ This integration uses the existing Supabase project currently labeled **423.rent
 2. `0002_claudia_chat.sql` creates `singles_claudia_chat_messages`, with RLS and direct browser inserts revoked.
 3. `0003_member_safety.sql` adds the authenticated-only `singles_block_member` RPC. Blocking inserts a member block and immediately closes the active match. Anonymous execution is revoked.
 4. The free-tier subscription trigger runs only when a `singles_member_profiles` row is created; it does not run for every account signup across the shared Auth project.
-5. Member photos use a private `singles-member-photos` bucket and storage policies scoped to that bucket. Date of birth is not selectable through the browser Data API.\n6. `0004_member_video_media.sql` adds the private `singles-member-videos` bucket (MP4/WebM, 25 MB limit), owner-scoped uploads, active-profile reads, and the `video_path` profile field.
+5. Member photos use a private `singles-member-photos` bucket and storage policies scoped to that bucket. Date of birth is not selectable through the browser Data API.\n6. `0004_member_video_media.sql` adds the private `singles-member-videos` bucket (MP4/WebM, 25 MB limit), owner-scoped uploads, active-profile reads, and the `video_path` profile field.\n7. `0005_preference_based_discovery.sql` adds the authenticated `singles_discover_members` RPC. It applies each member's age, gender, orientation, relationship-goal, and relationship-structure filters server-side, excludes blocked members, calculates a basic compatibility score, and returns calculated age without exposing date of birth.
 
 The dating schema, chat history table, and member-blocking function are applied to the shared project. The original unprefixed schema was not applied. Existing 423.news and 423.rent records are not part of this product.
 
@@ -45,10 +45,10 @@ The dating schema, chat history table, and member-blocking function are applied 
 - Verify the Anthropic provider secret and complete authenticated Claudia end-to-end testing.
 - Test email confirmation, password recovery, two-account RLS, account deletion, and moderation response workflows.
 - Complete member video playback surfaces, transcoding/streaming, reporting, and moderation workflows; private video upload storage is in place.
-- Finish compatibility scoring against completed member profiles and preference filters.
+- Improve the initial rule-based compatibility score with a validated weighting model and location-distance calculations; the current discovery RPC filters age, gender, orientation, relationship goal, and relationship structure but does not yet calculate geographic distance.
 - Add message read receipts/realtime refresh, moderation tools, billing for Free/Plus/Premium, and dedicated 423.singles voice infrastructure.
 - Populate events through a controlled admin workflow; the public app reads only published events.
 
 ## Current status
 
-The backend isolation PR is merged. The member-auth, profile, matching, messaging, events, safety, and video-upload changes are in the separate draft PR `#6` and have not been merged to `main`. The private video bucket and profile column are applied to the shared Supabase project. Production Cloudflare has not been redeployed. GitHub Actions static JavaScript compilation and contract tests passed on commit `4ffb900f53a39ea55b1cbe9f9a2b5d40ccdbe21d`; this does not replace authenticated browser end-to-end testing. This is not yet a live, fully launched dating service.
+The backend isolation PR is merged. The member-auth, profile, matching, messaging, events, safety, and video-upload changes are in the separate draft PR `#6` and have not been merged to `main`. The private video bucket/profile column and authenticated preference-based discovery RPC are applied to the shared Supabase project. Production Cloudflare has not been redeployed. GitHub Actions static JavaScript compilation and contract tests passed on commit `4ffb900f53a39ea55b1cbe9f9a2b5d40ccdbe21d`; this does not replace authenticated browser end-to-end testing. This is not yet a live, fully launched dating service.
