@@ -92,3 +92,23 @@ test("member videos use a separate private Singles bucket with authenticated upl
   assert.match(videoSql, /26214400/);
   assert.match(videoSql, /bucket_id='singles-member-videos'/);
 });
+
+test("discovery filters save to the member's private preferences row", () => {
+  assert.match(html, /from\("singles_member_preferences"\)\.upsert/);
+  assert.match(html, /prefMinAge/);
+  assert.match(html, /prefMaxAge/);
+  assert.match(html, /prefGenders/);
+  assert.match(html, /prefOrientations/);
+  assert.match(html, /prefGoals/);
+  assert.match(html, /prefStructures/);
+});
+
+test("live introductions use the authenticated server-side preference discovery RPC", () => {
+  assert.match(html, /rpc\('singles_discover_members',\{max_results:40\}\)/);
+  assert.match(html, /refreshSinglesIntroductions/);
+  const discoverySql = readFileSync("supabase/migrations/0005_preference_based_discovery.sql", "utf8");
+  assert.match(discoverySql, /extract\(year from age\(current_date,p\.date_of_birth\)\)/);
+  assert.match(discoverySql, /singles_member_blocks/);
+  assert.match(discoverySql, /revoke all on function public\.singles_discover_members\(integer\) from public, anon/i);
+  assert.match(discoverySql, /grant execute on function public\.singles_discover_members\(integer\) to authenticated/i);
+});
