@@ -73,3 +73,11 @@ test("member reporting and blocking are authenticated Singles-only safety action
   assert.match(html, /rpc\('singles_block_member'/);
   assert.doesNotMatch(html, /from\(['"]singles_member_blocks['"]\)\.insert/); // blocking is RPC-only
 });
+
+test("member block RPC is isolated and cannot be executed anonymously", () => {
+  const safetySql = readFileSync("supabase/migrations/0003_member_safety.sql", "utf8");
+  assert.match(safetySql, /create or replace function public\.singles_block_member/);
+  assert.match(safetySql, /update public\.singles_matches/);
+  assert.match(safetySql, /revoke all on function public\.singles_block_member\(uuid\) from public, anon/i);
+  assert.match(safetySql, /grant execute on function public\.singles_block_member\(uuid\) to authenticated/i);
+});
