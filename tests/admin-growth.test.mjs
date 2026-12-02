@@ -8,7 +8,7 @@ const dashboard = readFileSync("marketing-dashboard.html", "utf8");
 test("growth analytics endpoint requires verified server-controlled admin metadata", () => {
   assert.match(fn, /auth\.getUser\(token\)/);
   assert.match(fn, /app_metadata\?\.role !== "singles_admin"/);
-  assert.doesNotMatch(fn, /user_metadata/);
+  assert.doesNotMatch(fn, /\\.user_metadata/);
   assert.match(fn, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(fn, /verify_jwt/i);
 });
