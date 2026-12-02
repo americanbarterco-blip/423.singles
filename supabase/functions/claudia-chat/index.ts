@@ -84,7 +84,7 @@ export default {
       { user_id: userId, role: "user", content: message, language },
       { user_id: userId, role: "assistant", content: answer, language },
     ];
-    const { error: saveError } = await ctx.supabase.from("claudia_chat_messages").insert(rows);
+    const { error: saveError } = await ctx.supabaseAdmin.from("claudia_chat_messages").insert(rows);
     if (saveError) {
       console.error("Claudia conversation save failed", saveError);
       return json({ error: "Claudia replied, but the private conversation could not be saved." }, 500);
